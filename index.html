@@ -53,7 +53,7 @@
     }
 
     .sheet-footer {
-      margin-top: 8px;
+      margin-top: 6px;
       padding-top: 4px;
       border-top: 1px solid #94a3b8;
       display: flex;
@@ -152,6 +152,11 @@
       display: inline-block;
       letter-spacing: 0.5px;
       line-height: 1.35;
+    }
+
+    .avoid-break {
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
 
     .realistic-stamp-wrap {
@@ -292,4 +297,207 @@
           <button type="button" data-tab="marker" onclick="switchCategoryTab('marker')" class="equip-tab-btn px-3 py-2 rounded-t-xl text-xs font-black whitespace-nowrap transition flex items-center gap-1.5">
             <span>6. 雷射雕刻打標機</span>
           </button>
-          <button type="button" data-tab="brake" onclick="switchCategoryTab('brake')" class="equip-tab-btn px-3 py
+          <button type="button" data-tab="brake" onclick="switchCategoryTab('brake')" class="equip-tab-btn px-3 py-2 rounded-t-xl text-xs font-black whitespace-nowrap transition flex items-center gap-1.5">
+            <span>7. 數控折床／自訂設備</span>
+          </button>
+        </nav>
+
+        <button type="button" id="mobile-collapse-btn" onclick="toggleMobileEditor()" class="lg:hidden px-3 py-1 my-1 rounded bg-orange-500 text-white text-xs font-bold shrink-0">
+          收合填單區 ▲
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 提示訊息框 -->
+  <div id="toast-msg" class="no-print fixed top-24 right-4 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-600 text-sm max-w-sm"></div>
+
+  <!-- 一鍵傳 LINE 報價摘要彈窗 -->
+  <div id="line-modal" class="no-print fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-[#06C755]"></span>
+          <h3 class="text-base font-black text-slate-900">一鍵傳送 LINE 報價明細（給客人／業務群組）</h3>
+        </div>
+        <button type="button" onclick="closeModal('line-modal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
+      </div>
+
+      <p class="text-xs text-slate-600">系統已自動整理好本次報價的設備型號、規格重點、未稅／含稅總額、分期金額與匯款帳號，可直接一鍵傳送至 LINE：</p>
+
+      <textarea id="line-summary-text" rows="12" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-medium text-slate-800 leading-relaxed focus:border-emerald-500 focus:outline-none"></textarea>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200">
+        <button type="button" onclick="copyLineSummary()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">僅複製文字</button>
+        <button type="button" onclick="nativeShareLine()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">手機原生分享</button>
+        <button type="button" onclick="sendDirectlyToLine()" class="px-4 py-2 rounded-lg bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-black shadow">複製並開啟 LINE 傳送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主工作區 -->
+  <main id="app-layout" class="flex-1 max-w-[1720px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-0">
+
+    <!-- 左側操作表單面板 -->
+    <aside id="editor-pane" class="no-print lg:col-span-5 xl:col-span-4 bg-white border-r border-slate-200 p-4 sm:p-5 lg:h-[calc(100vh-92px)] lg:overflow-y-auto space-y-4">
+
+      <!-- 步驟 1：選擇開票公司與接洽業務 -->
+      <section class="bg-slate-50 p-4 rounded-xl border-2 border-slate-300 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-orange-500 text-white text-xs font-black flex items-center justify-center shadow-sm">1</span>
+            選擇開票公司與接洽業務
+          </h2>
+          <select id="doc-type-select" onchange="renderAll()" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 focus:border-orange-500 focus:outline-none">
+            <option value="報價合約書">標題：報價合約書</option>
+            <option value="合約書">標題：合約書</option>
+            <option value="報價單">標題：報價單</option>
+          </select>
+        </div>
+
+        <div class="text-[11px] text-slate-600 bg-orange-50/70 border border-orange-200 rounded-lg px-2.5 py-1.5">
+          對外品牌 CI 與 LOGO 統一為<strong>宙斯雷射 ZEUS LASER</strong>，切換下方公司僅變更<strong>開票／立約主體、統編、匯款帳號與發票章</strong>：
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-seller-zeus" onclick="selectSeller('zeus')" class="p-2.5 rounded-xl border-2 border-orange-500 bg-orange-50 text-left transition">
+            <div class="text-xs font-black text-slate-900">宙斯雷射有限公司</div>
+            <div class="text-[11px] text-orange-700 font-bold mt-0.5">統編：96820202</div>
+          </button>
+          <button type="button" id="btn-seller-xiangyu" onclick="selectSeller('xiangyu')" class="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-left transition">
+            <div class="text-xs font-black text-slate-900">翔宇企業有限公司</div>
+            <div class="text-[11px] text-orange-700 font-bold mt-0.5">統編：90499280</div>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">公司營業／廠區地址</label>
+            <select id="seller-address-select" onchange="renderAll()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium focus:border-orange-500 focus:outline-none">
+              <option value="彰化縣鹿港鎮鹿東路二段520號">彰化縣鹿港鎮鹿東路二段520號（展示中心）</option>
+              <option value="彰化縣鹿港鎮彰濱五路一段220-5號">彰化縣鹿港鎮彰濱五路一段220-5號（彰化廠址）</option>
+              <option value="彰化縣鹿港鎮海埔里鹿草路2段196巷1號1樓">彰化縣鹿港鎮海埔里鹿草路2段196巷1號1樓</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">報價 / 合約日期</label>
+            <input type="text" id="contract-date" value="2026/12/08" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">接洽業務選單</label>
+            <select id="sales-preset" onchange="onSalesPresetChange()" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold focus:border-orange-500 focus:outline-none">
+              <option value="jj">張俊傑 JJ</option>
+              <option value="lee">李東昇</option>
+              <option value="lin">林逸傑</option>
+              <option value="xu">許家寧</option>
+              <option value="xie">謝欣妤</option>
+              <option value="custom">手動輸入</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">業務姓名</label>
+            <input type="text" id="sales-name" value="張俊傑 JJ" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">手機 / 信箱</label>
+            <input type="text" id="sales-phone" value="0953-519-027" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="bg-red-50/90 border border-red-200 rounded-xl p-2.5 space-y-1.5">
+          <div class="text-xs font-black text-[#A31D24] flex items-center justify-between">
+            <span>官方 DM 介紹與售後服務附錄頁設定</span>
+            <span class="text-[10px] bg-[#A31D24] text-white px-1.5 py-0.5 rounded">自動隨設備連動</span>
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-slate-800 pt-0.5">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="include-product-dm" checked onchange="renderAll()" class="rounded border-red-400 text-[#A31D24] focus:ring-red-500" />
+              <span>附加「專屬設備官方 DM 技術介紹頁」</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="include-brand-dm" checked onchange="renderAll()" class="rounded border-red-400 text-[#A31D24] focus:ring-red-500" />
+              <span>附加「宙斯文化與 24H 五大售後保證頁」</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 步驟 2A：一般設備頁籤專屬面板 -->
+      <section id="panel-category-equipment" class="bg-slate-50 p-4 rounded-xl border-2 border-slate-300 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="cat-panel-title" class="text-sm font-black text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-orange-500 text-white text-xs font-black flex items-center justify-center shadow-sm">2</span>
+            <span>選擇平面雷射切割機型號</span>
+          </h2>
+          <button type="button" onclick="saveCurrentAsCustomTemplate()" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-bold transition shadow-sm">
+            + 儲存自訂模板
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">選擇此分類下的設備機型（自動帶入合約配置與對應官方 DM）</label>
+          <select id="machine-select" onchange="applySelectedMachine()" class="w-full rounded-lg border-2 border-orange-400 bg-orange-50/40 px-3 py-2 text-sm font-bold text-slate-900 focus:border-orange-500 focus:outline-none"></select>
+        </div>
+
+        <div id="marker-addons-bar" class="hidden pt-2 border-t border-slate-200 space-y-1.5">
+          <div class="text-xs font-bold text-slate-700">雷雕機常用選購配件一鍵加入報價單：</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="quickAddAddon('100mm 三爪旋轉軸治具', '適用於圓管 / 圓柱體 360° 旋轉雕刻', 21000)" class="text-[11px] px-2 py-1 rounded bg-white border border-slate-300 hover:bg-orange-50 font-bold text-slate-800">+ 100mm 三爪旋轉軸 ($21,000)</button>
+            <button type="button" onclick="quickAddAddon('110V 煙霧淨化集塵機', '活性碳＋HEPA 過濾除煙異味', 25000)" class="text-[11px] px-2 py-1 rounded bg-white border border-slate-300 hover:bg-orange-50 font-bold text-slate-800">+ 110V 煙霧淨化機 ($25,000)</button>
+            <button type="button" onclick="quickAddAddon('300 × 600 mm 鋁合金多孔底板', '精密定位孔工作平台', 6000)" class="text-[11px] px-2 py-1 rounded bg-white border border-slate-300 hover:bg-orange-50 font-bold text-slate-800">+ 300×600 鋁底板 ($6,000)</button>
+            <button type="button" onclick="quickAddAddon('聚焦場鏡組（110 / 150 / 200mm）', '高精度光學場鏡', 4500)" class="text-[11px] px-2 py-1 rounded bg-white border border-slate-300 hover:bg-orange-50 font-bold text-slate-800">+ 聚焦場鏡 ($4,500)</button>
+          </div>
+        </div>
+
+        <div id="brake-quick-bar" class="hidden pt-2 border-t border-slate-200 space-y-1.5">
+          <div class="text-xs font-bold text-slate-700">WE67K 折床常用噸數與工作台長度快捷切換：</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setBrakeSpec('WE67K-80T/2500', 800, 2500, 1900, 1150000)" class="text-[11px] px-2 py-1 rounded bg-white border border-slate-300 hover:bg-orange-50 font-bold">80T / 2500mm</button>
+            <button type="button" onclick="setBrakeSpec('WE67K-110T/3200', 1100, 3200, 2600, 1350000)" class="text-[11px] px-2 py-1 rounded bg-white border border-slate-300 hover:bg-orange-50 font-bold">110T / 3200mm</button>
+            <button type="button" onclick="setBrakeSpec('WE67K-135T/3200', 1350, 3200, 2600, 1520000)" class="text-[11px] px-2 py-1 rounded bg-white border border-slate-300 hover:bg-orange-50 font-bold">135T / 3200mm</button>
+            <button type="button" onclick="setBrakeSpec('WE67K-170T/4000', 1700, 4000, 3400, 1880000)" class="text-[11px] px-2 py-1 rounded bg-white border border-slate-300 hover:bg-orange-50 font-bold">170T / 4000mm</button>
+            <button type="button" onclick="setBrakeSpec('WE67K-220T/4000', 2200, 4000, 3400, 2250000)" class="text-[11px] px-2 py-1 rounded bg-white border border-slate-300 hover:bg-orange-50 font-bold">220T / 4000mm</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 步驟 2B：頁籤 3 精密切割專區專屬面板 -->
+      <section id="panel-precision-equipment" class="hidden bg-teal-50/70 p-4 rounded-xl border-2 border-teal-600 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-teal-950 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-black flex items-center justify-center shadow-sm">2</span>
+            精密切割專區（桌面型微米級光纖雷射切割機）
+          </h2>
+          <span class="px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-black">±0.02mm 微米級</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-teal-950 mb-1">① 選擇工作幅面規格（自動同步機台尺寸與 DM 參數）</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" id="prec-area-600" onclick="selectPrecisionWorkArea('600x600')" class="p-2 rounded-lg border-2 border-teal-600 bg-white text-center transition">
+              <div class="text-xs font-black text-teal-900">600 × 600 mm</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">標準桌面幅面</div>
+            </button>
+            <button type="button" id="prec-area-800" onclick="selectPrecisionWorkArea('600x800')" class="p-2 rounded-lg border border-slate-300 bg-white/80 hover:bg-white text-center transition">
+              <div class="text-xs font-black text-slate-800">600 × 800 mm</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">加長精密幅面</div>
+            </button>
+            <button type="button" id="prec-area-1250" onclick="selectPrecisionWorkArea('1250x1250')" class="p-2 rounded-lg border border-slate-300 bg-white/80 hover:bg-white text-center transition">
+              <div class="text-xs font-black text-slate-800">1250 × 1250 mm</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">中幅面精密型</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white p-2.5 rounded-lg border border-teal-200 space-y-1.5">
+          <label class="block text-xs font-bold text-teal-950">② 機台外形尺寸（深 × 寬 × 高，支援即時微調）</label>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <span class="block text-[10px] font-bold text-slate-500 mb-0.5">深度 (cm)</span>
+              <input type="number" id="prec-dim-d" value="132" oninput="updatePrecisionSpecsFromUI()" class="w-full rounded border border-slate-300 px-2 py-1 text-xs font-bold text-center" />
+            </div>
+            <div>
+              <span class="block text-[10px] font
