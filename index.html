@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>宙斯雷射 ZEUS LASER — 業務報價與合約書生成系統（含完整官方 DM）</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
   <style>
     * {
@@ -33,8 +32,9 @@
       width: 210mm;
       min-width: 210mm;
       max-width: 210mm;
-      min-height: 297mm;
-      height: auto;
+      height: 296.2mm;
+      min-height: 296.2mm;
+      max-height: 296.2mm;
       background: #ffffff;
       margin: 0 auto 20px auto;
       padding: 10mm 12mm 9mm 12mm;
@@ -44,12 +44,33 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
       transform-origin: top center;
+    }
+
+    /* PDF 匯出專用模式：徹底消除多餘空白頁與分頁溢出 */
+    .pdf-export-mode .a4-sheet {
+      margin: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
+      height: 296.2mm !important;
+      min-height: 296.2mm !important;
+      max-height: 296.2mm !important;
+      page-break-after: always;
+      break-after: page;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .pdf-export-mode .a4-sheet:last-child {
+      page-break-after: auto !important;
+      break-after: auto !important;
     }
 
     .sheet-body {
       flex: 1 1 auto;
       width: 100%;
+      overflow: hidden;
     }
 
     .sheet-footer {
@@ -154,11 +175,6 @@
       line-height: 1.35;
     }
 
-    .avoid-break {
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
     .realistic-stamp-wrap {
       display: inline-block;
       mix-blend-mode: multiply;
@@ -218,8 +234,9 @@
       }
       .a4-sheet {
         width: 210mm !important;
-        min-height: 296mm !important;
-        height: auto !important;
+        height: 296.2mm !important;
+        min-height: 296.2mm !important;
+        max-height: 296.2mm !important;
         margin: 0 !important;
         box-shadow: none !important;
         border: none !important;
@@ -381,7 +398,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">報價 / 合約日期</label>
-            <input type="text" id="contract-date" value="2026/12/08" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold focus:border-orange-500 focus:outline-none" />
+            <input type="text" id="contract-date" value="2026/12/07" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold focus:border-orange-500 focus:outline-none" />
           </div>
         </div>
 
@@ -500,4 +517,3251 @@
               <input type="number" id="prec-dim-d" value="132" oninput="updatePrecisionSpecsFromUI()" class="w-full rounded border border-slate-300 px-2 py-1 text-xs font-bold text-center" />
             </div>
             <div>
-              <span class="block text-[10px] font
+              <span class="block text-[10px] font-bold text-slate-500 mb-0.5">寬度 (cm)</span>
+              <input type="number" id="prec-dim-w" value="152" oninput="updatePrecisionSpecsFromUI()" class="w-full rounded border border-slate-300 px-2 py-1 text-xs font-bold text-center" />
+            </div>
+            <div>
+              <span class="block text-[10px] font-bold text-slate-500 mb-0.5">高度 (cm)</span>
+              <input type="number" id="prec-dim-h" value="180" oninput="updatePrecisionSpecsFromUI()" class="w-full rounded border border-slate-300 px-2 py-1 text-xs font-bold text-center" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-teal-950 mb-1">③ 床身結構配置</label>
+            <select id="prec-bed-type" onchange="updatePrecisionSpecsFromUI()" class="w-full rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900">
+              <option value="高剛性精密大理石檯面">高剛性精密大理石檯面（標配）</option>
+              <option value="重型鋼結構一體退火床身">重型鋼結構一體退火床身</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-teal-950 mb-1">④ 雷射光源品牌與瓦數</label>
+            <select id="prec-laser-source" onchange="updatePrecisionSpecsFromUI()" class="w-full rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900">
+              <option value="銳科 Raycus 1000W 光纖雷射器">銳科 Raycus 1000W</option>
+              <option value="銳科 Raycus 1500W 光纖雷射器">銳科 Raycus 1500W</option>
+              <option value="銳科 Raycus 2000W 光纖雷射器">銳科 Raycus 2000W</option>
+              <option value="銳科 Raycus 3000W 光纖雷射器" selected>銳科 Raycus 3000W</option>
+              <option value="創鑫 MAX 1500W 光纖雷射器">創鑫 MAX 1500W</option>
+              <option value="創鑫 MAX 3000W 光纖雷射器">創鑫 MAX 3000W</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-teal-950 mb-1">⑤ 精密雷射切割頭</label>
+            <select id="prec-head" onchange="updatePrecisionSpecsFromUI()" class="w-full rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900">
+              <option value="黑金剛 / 擎天（BOCI / QT）高精密微切割頭">黑金剛 / 擎天（BOCI / QT）</option>
+              <option value="波刺 BOCI BLT310 智慧調高切割頭">波刺 BOCI BLT310</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-teal-950 mb-1">⑥ CNC 數控系統</label>
+            <select id="prec-cnc" onchange="updatePrecisionSpecsFromUI()" class="w-full rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900">
+              <option value="柏楚 / 擎天（CypCut / QTCut）Windows 10 系統">柏楚 / 擎天（Windows 10）</option>
+              <option value="柏楚 FSCUT 2000E 平面精密切割系統">柏楚 FSCUT 2000E</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 共用設備名稱與規格微調 -->
+      <section class="bg-slate-50 p-3.5 rounded-xl border border-slate-300 space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">報價單設備品名（可微調）</label>
+            <input type="text" id="machine-name" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">型號 / 核心規格摘要（可微調）</label>
+            <input type="text" id="machine-model" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <details class="bg-white p-2.5 rounded-lg border border-slate-300">
+          <summary class="text-xs font-bold text-slate-800 cursor-pointer select-none flex items-center justify-between">
+            <span>自由編輯標準配置、參數表與安裝場地需求</span>
+            <span class="text-orange-600">點擊展開 ▾</span>
+          </summary>
+          <div class="mt-2.5 pt-2.5 border-t border-slate-200 space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-bold text-slate-700">標準配置與核心零組件明細</label>
+                <button type="button" onclick="addSpecRow()" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-white font-bold">+ 新增規格</button>
+              </div>
+              <div id="spec-rows-editor" class="space-y-1"></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-bold text-slate-700">切割能力 / 參數摘要表</label>
+                <button type="button" onclick="addCapRow()" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-white font-bold">+ 新增列</button>
+              </div>
+              <div id="cap-rows-editor" class="space-y-1.5"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">安裝場地準備與電力氣體注意事項</label>
+              <textarea id="site-notes" rows="3" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs leading-relaxed"></textarea>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 步驟 3：輸入售價與優惠贈品 / 加購項目 -->
+      <section class="bg-slate-50 p-4 rounded-xl border-2 border-slate-300 space-y-3">
+        <h2 class="text-sm font-black text-slate-900 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-orange-500 text-white text-xs font-black flex items-center justify-center shadow-sm">3</span>
+          輸入售價與優惠贈品 / 加購項目
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1">主機未稅價 (NTD，自動加5%稅)</label>
+            <input type="number" id="untaxed-price-input" step="100" oninput="onUntaxedPriceChange()" class="w-full rounded-lg border-2 border-slate-400 bg-white px-3 py-1.5 text-sm font-black text-slate-900 focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-orange-800 mb-1">總價含稅 (NTD，自動反推未稅)</label>
+            <input type="number" id="taxed-total-input" step="100" oninput="onTaxedTotalChange()" class="w-full rounded-lg border-2 border-orange-500 bg-orange-50/40 px-3 py-1.5 text-sm font-black text-orange-700 focus:border-orange-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg border border-slate-300 px-3 py-1.5 flex items-center justify-between text-xs">
+          <span class="text-slate-600">全案未稅總額：<strong id="summary-untaxed" class="text-slate-900">$0</strong></span>
+          <span class="text-slate-600">營業稅 (5%)：<strong id="summary-tax" class="text-slate-900">$0</strong></span>
+          <span class="text-orange-700 font-black">含稅總價：<strong id="summary-total" class="text-orange-700">$0</strong></span>
+        </div>
+
+        <div class="pt-1.5 border-t border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700">優惠贈品（$0 / 包套）與有價加購項目</label>
+            <div class="flex gap-1">
+              <button type="button" onclick="addLineItem(true)" class="text-[11px] px-2 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700 font-bold">+ 優惠贈品</button>
+              <button type="button" onclick="addLineItem(false)" class="text-[11px] px-2 py-1 rounded bg-slate-800 text-white hover:bg-slate-700 font-bold">+ 有價加購</button>
+            </div>
+          </div>
+          <div id="line-items-editor" class="space-y-1.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">交貨期間</label>
+            <select id="delivery-days" onchange="onDeliveryChange()" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold focus:border-orange-500 focus:outline-none">
+              <option value="30 個工作天">30 個工作天</option>
+              <option value="45 個工作天">45 個工作天</option>
+              <option value="60 個工作天">60 個工作天</option>
+              <option value="75 個工作天">75 個工作天</option>
+              <option value="custom">自訂交貨期間</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">付款條件預設模板</label>
+            <select id="payment-plan" onchange="onPaymentPlanChange()" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold focus:border-orange-500 focus:outline-none">
+              <option value="40-50-10">標準分期：4成訂 / 到廠5成 / 驗收30天1成</option>
+              <option value="50-50-7d">手持/雷雕機：5成訂 / 交機7天票期5成</option>
+              <option value="custom">自訂比例 (%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="custom-delivery-wrap" class="hidden">
+          <input type="text" id="custom-delivery-text" value="45 個工作天" placeholder="輸入自訂交貨期間" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+        </div>
+
+        <div id="custom-payment-wrap" class="hidden grid grid-cols-3 gap-2 bg-white p-2 rounded-lg border border-slate-200">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600">簽約訂金 (%)</label>
+            <input type="number" id="pay-p1" value="40" min="0" max="100" oninput="renderAll()" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600">到廠/交機 (%)</label>
+            <input type="number" id="pay-p2" value="50" min="0" max="100" oninput="renderAll()" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600">驗收尾款 (%)</label>
+            <input type="number" id="pay-p3" value="10" min="0" max="100" oninput="renderAll()" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" />
+          </div>
+        </div>
+
+        <div id="payment-preview-box" class="bg-amber-50/80 border border-amber-300 rounded-lg px-3 py-2 text-xs text-slate-800 space-y-0.5"></div>
+      </section>
+
+      <!-- 步驟 4：填寫買方客戶資料與電子用印設定 -->
+      <section class="bg-slate-50 p-4 rounded-xl border-2 border-slate-300 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-orange-500 text-white text-xs font-black flex items-center justify-center shadow-sm">4</span>
+            買方客戶資料與用印設定
+          </h2>
+          <div class="flex gap-1">
+            <button type="button" onclick="fillCustomerDemo('junze')" class="text-[11px] px-2 py-1 rounded bg-amber-100 text-amber-900 hover:bg-amber-200 font-bold">俊澤精密</button>
+            <button type="button" onclick="fillCustomerDemo('yihe')" class="text-[11px] px-2 py-1 rounded bg-teal-100 text-teal-900 hover:bg-teal-200 font-bold">易禾精密</button>
+            <button type="button" onclick="fillCustomerDemo('dongyang')" class="text-[11px] px-2 py-1 rounded bg-orange-100 text-orange-800 hover:bg-orange-200 font-bold">東陽金屬</button>
+            <button type="button" onclick="clearCustomer()" class="text-[11px] px-2 py-1 rounded bg-slate-200 text-slate-700 hover:bg-slate-300 font-bold">清空</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-0.5">買方公司名稱</label>
+            <input type="text" id="buyer-company" value="俊澤精密機械有限公司" placeholder="輸入買方公司名稱" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-0.5">統一編號</label>
+            <input type="text" id="buyer-taxid" value="42888220" placeholder="8碼統編" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-0.5">聯絡人</label>
+            <input type="text" id="buyer-contact" value="李榮達" placeholder="聯絡人姓名" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-0.5">行動電話</label>
+            <input type="text" id="buyer-mobile" value="" placeholder="09xx-xxx-xxx" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-0.5">公司電話</label>
+            <input type="text" id="buyer-tel" value="03-4287778" placeholder="公司市話" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-0.5">傳真</label>
+            <input type="text" id="buyer-fax" value="" placeholder="公司傳真" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-0.5">交機 / 公司地址</label>
+          <input type="text" id="buyer-address" value="桃園市平鎮區東龍街1150號" placeholder="輸入交機安裝地址" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-orange-500 focus:outline-none" />
+        </div>
+
+        <div class="bg-blue-50/80 border border-blue-200 rounded-lg p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="flex items-center gap-2 text-xs font-bold text-blue-950 cursor-pointer">
+              <input type="checkbox" id="stamp-visible" checked onchange="renderAll()" class="rounded border-blue-400 text-blue-700 focus:ring-blue-500" />
+              <span>第三頁顯示高清晰藍印「統一發票專用章」</span>
+            </label>
+            <button type="button" onclick="resetStampAdjust()" class="text-[11px] text-blue-700 hover:underline font-bold">重設印章位置</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-[11px]">
+            <div>
+              <span class="block text-slate-600 font-bold">水平微調 (X)</span>
+              <input type="range" id="stamp-offset-x" min="-40" max="20" value="0" oninput="renderAll()" class="w-full accent-blue-700" />
+            </div>
+            <div>
+              <span class="block text-slate-600 font-bold">垂直微調 (Y)</span>
+              <input type="range" id="stamp-offset-y" min="-30" max="25" value="0" oninput="renderAll()" class="w-full accent-blue-700" />
+            </div>
+            <div>
+              <span class="block text-slate-600 font-bold">蓋印傾角 (°)</span>
+              <input type="range" id="stamp-rotate" min="-6" max="6" value="-1" oninput="renderAll()" class="w-full accent-blue-700" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- 右側即時 A4 預覽區 -->
+    <section id="preview-pane" class="lg:col-span-7 xl:col-span-8 bg-slate-200/80 p-3 sm:p-6 lg:h-[calc(100vh-92px)] lg:overflow-y-auto overflow-x-hidden">
+      <div id="preview-stage" class="preview-stage">
+        <div id="contract-preview-container"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const SELLERS = {
+      zeus: {
+        id: 'zeus',
+        name: '宙斯雷射有限公司',
+        enName: 'ZEUS LASER',
+        taxId: '96820202',
+        owner: '林逸傑',
+        defaultAddress: '彰化縣鹿港鎮鹿東路二段520號',
+        stampBottomArc: '三和里中興路2段797巷39號1樓',
+        stampFullAddress: '嘉義縣大林鎮三和里中興路2段797巷39號1樓',
+        tel: '(04)778-4009',
+        fax: '(04)778-4079',
+        bank: '合作金庫006-鹿港分行',
+        account: '3395-717-010332',
+        accountName: '宙斯雷射有限公司'
+      },
+      xiangyu: {
+        id: 'xiangyu',
+        name: '翔宇企業有限公司',
+        enName: 'ZEUS LASER',
+        taxId: '90499280',
+        owner: '李東昇',
+        defaultAddress: '彰化縣鹿港鎮海埔里鹿草路2段196巷1號1樓',
+        stampBottomArc: '海埔里鹿草路2段196巷1號1樓',
+        stampFullAddress: '彰化縣鹿港鎮海埔里鹿草路2段196巷1號1樓',
+        tel: '(04)778-4009',
+        fax: '(04)778-4079',
+        bank: '合作金庫006-鹿港分行',
+        account: '3395-717-008524',
+        accountName: '翔宇企業有限公司'
+      }
+    };
+
+    const TAB_META = {
+      tube: { title: '選擇光纖雷射切管機型號' },
+      sheet: { title: '選擇平面雷射切割機型號' },
+      precision: { title: '精密切割專區（桌面型微米級切割機）' },
+      welder: { title: '選擇手持光纖雷射焊接機型號' },
+      cleaner: { title: '選擇手持光纖雷射除鏽清洗機型號' },
+      marker: { title: '選擇雷射雕刻打標機型號' },
+      brake: { title: '選擇數控折床或自訂設備模板' }
+    };
+
+    const SALES_PRESETS = {
+      jj: { name: '張俊傑 JJ', phone: '0953-519-027' },
+      lee: { name: '李東昇', phone: '0972-605-615' },
+      lin: { name: '林逸傑', phone: '0917-004-839' },
+      xu: { name: '許家寧', phone: 'zeusfiber@gmail.com' },
+      xie: { name: '謝欣妤', phone: 'zeusfiber@gmail.com' },
+      custom: { name: '', phone: '' }
+    };
+
+    const PRECISION_WORK_AREAS = {
+      '600x600': { label: '600 × 600 mm', d: 132, w: 152, h: 180 },
+      '600x800': { label: '600 × 800 mm', d: 152, w: 152, h: 180 },
+      '1250x1250': { label: '1250 × 1250 mm', d: 198, w: 198, h: 185 }
+    };
+
+    const EQUIPMENT_DB = [
+      {
+        id: 'vf6012g_3k',
+        category: 'tube',
+        dmType: 'vf6012g',
+        label: 'VF-6012G（3000W 半自動上料光纖雷射切管機 / 50mm極短尾料 / 20秒上料）',
+        name: '半自動上料光纖雷射切管機',
+        model: 'VF-6012G（3000W / 管徑 φ6–φ120mm 或 φ15–φ250mm）',
+        price: 3450000,
+        paymentPlan: '40-50-10',
+        delivery: '75 個工作天',
+        consumableType: 'cutting',
+        lineItems: [
+          { name: '穩變一體升壓器', spec: '220V升380V 60Hz 穩峰50KVA穩壓器', qty: 1, price: 0, isGift: true },
+          { name: '整機保固（保固內正常使用下，除了消耗品，其他配件皆直接更新）', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射功率：3000W 高穩定光纖雷射器（總電源防護等級 IP54）',
+          '切割管徑範圍：φ6 – φ120 mm ／ φ15 – φ250 mm 圓管、方管、矩形管、槽鋼及型材',
+          '三軸行程規格：X 軸行程 300mm ／ Y 軸行程 6000mm ／ Z 軸行程 150mm',
+          '定位與速度：X/Y 軸定位精度 ±0.05mm/m ｜ 重複定位精度 ±0.03mm ｜ B 軸最大定位速度 200rpm',
+          '夾頭與尾料優勢：夾頭最大承重 80KG，夾頭避讓式結構設計，最短尾料長度僅 50mm',
+          '高效上料系統：配備高速半自動上料機，中型管材僅需 20 秒即可完成快速上料'
+        ],
+        capTitle: 'VF-6012G 半自動上料切管機核心性能參數表',
+        capHeaders: ['技術參數項目', '規格指標數值', '結構優勢', '備註說明'],
+        capabilities: [
+          ['切割管徑 / 最短尾料', 'φ6–φ120mm / φ15–φ250mm ｜ 尾料 50mm', '夾頭避讓式設計', '大幅節省管材原料成本'],
+          ['運動精度 / B軸轉速', '定位 ±0.05mm/m ｜ 重複 ±0.03mm ｜ 200rpm', '夾頭硬實力高速切削', '極速切割、輪廓精準無毛刺'],
+          ['上料方式 / 單根承重', '20秒快速半自動上料 ｜ 最大承重 80KG', 'Y 軸行程 6000mm', '省人力並提升整線生產效率']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 供電電壓：需自備三相 220V 獨立電源（標配升壓至 380V / 50–60Hz，需含專用接地線）。\n2. 輔助氣體：高純度氮氣 N₂（切割氣壓 20kg）、氧氣 O₂（切割氣壓 5kg）及潔淨壓縮空氣。\n3. 請預留 6 米上料架與主機安裝作業空間。'
+      },
+      {
+        id: 'vf60g_tube',
+        category: 'tube',
+        dmType: 'vf60g',
+        label: 'VF-60G 光纖雷射切管機（3000W–12000W / 110rpm / 150m/min / 1G加速度）',
+        name: 'VF-60G 高速光纖雷射切管機',
+        model: 'VF-60G（3000W–12000W / 管徑 φ8–φ350mm / 1G加速度）',
+        price: 3950000,
+        paymentPlan: '40-50-10',
+        delivery: '75 個工作天',
+        consumableType: 'cutting',
+        lineItems: [
+          { name: '穩變一體升壓器', spec: '220V升380V 60Hz 工業穩壓器', qty: 1, price: 0, isGift: true },
+          { name: '整機保固（保固內正常使用下，除了消耗品，其他配件皆直接更新）', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射功率可選：3000W – 12000W 一線品牌光纖雷射源（防護等級 IP54）',
+          '加工管徑範圍：φ8–φ125mm ／ φ15–φ230mm ／ φ10–φ350mm（支援管材與型材坡口及輪廓切割）',
+          '高速高動態性能：ABC 軸最大轉速 110rpm ｜ X 軸最大加速度 1G ｜ 最大運行速度 150m/min',
+          '承重與上下料：最大承重 100kg / 200kg / 300kg ｜ 上料長度 2200–6100mm ｜ 尾料長度 60–100mm',
+          '控制與排版軟體：最新專用切管數控系統，輪廓切割精度 ±0.05mm，配合專業套料軟體實現批量生產'
+        ],
+        capTitle: 'VF-60G 光纖雷射切管機技術參數總表',
+        capHeaders: ['技術參數項目', 'VF-60G 規格數值', '適用管材與產業', '性能亮點'],
+        capabilities: [
+          ['加工管徑與承重', 'φ8–125 / φ15–230 / φ10–350mm ｜ 100–300kg', '圓管、方管、矩形管、槽鋼、角鋼', '輪廓精度可達 ±0.05mm'],
+          ['轉速 / 速度 / 加速度', '110rpm ｜ 150m/min ｜ X 軸加速度 1G', '石油化工、健身器材、建築機械、電梯製造', '切口平整無毛邊，熱影響區極小'],
+          ['上下料與尾料控制', '上料長 2200–6100mm ｜ 尾料 60–100mm', '支援自動套料與共邊切割', '高剛性防塵床身，穩定耐用']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備三相 220V 獨立電源（透過穩變一體升壓器輸出 380V 3相電源，需含專用接地線）。\n2. 需自備高純度氮氣 N₂（20kg）、氧氣 O₂（5kg）及潔淨乾燥壓縮空氣。\n3. 依選配上下料長度預留廠房動線空間。'
+      },
+      {
+        id: 'vf6024g_3k',
+        category: 'tube',
+        dmType: 'vf6012g',
+        label: 'VF-6024G (3000W) 三氣動卡盤切管機（未稅 3,700,000 元 / 含稅 3,885,000 元）',
+        name: '光纖雷射三氣動卡盤切管機',
+        model: 'VF-6024G（3000W 創鑫雷射源）',
+        price: 3700000,
+        paymentPlan: '40-50-10',
+        delivery: '75 個工作天',
+        consumableType: 'cutting',
+        lineItems: [
+          { name: '穩變一體升壓器', spec: '220V升380V 60Hz 穩峰50KVA穩壓器', qty: 1, price: 0, isGift: true },
+          { name: '整機保固（保固內正常使用下，除了消耗品，其他配件皆直接更新）', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '創鑫 3000W 光纖雷射源',
+          '波刺 BLT310T 專用切管雷射切割頭',
+          '潤淵 240mm 三卡盤（前、中、後三氣動卡盤）',
+          '柏楚 FSCUT 3000DE 匯流排切管數控系統',
+          'Hassfull 高精密直線導軌與精密研磨級齒條',
+          '同飛 6KW 雙溫雙控工業水冷機（保固一年）',
+          '摩多利精密行星減速機 ＋ 柏楚匯流排伺服電機',
+          '6m 半自動上料架 ＋ 6m 斜坡式下料架（5組）'
+        ],
+        capTitle: 'VF-6024G（3000W）各材質切割能力參考表',
+        capHeaders: ['切割材料', '切割厚度 (mm)', '輔助氣體', '3000W 參考切割速度 (m/min)'],
+        capabilities: [
+          ['不鏽鋼（白鐵）', '1 / 2 / 3 / 5 / 8 mm', '高純度氮氣 N₂', '25~40 / 18~20 / 8~10 / 3~4 / 1.2~1.5 m/min'],
+          ['碳鋼（黑鐵）', '1 / 2 / 4 / 8 / 12 mm', '氧氣 O₂ / 空氣', '25~30 / 13 / 3.5 / 1.6~2 / 0.9~1.1 m/min'],
+          ['鋁合金', '1 / 2 / 3 / 4 mm', '高純度氮氣 N₂', '25~40 / 11 / 8~10 / 4 m/min'],
+          ['黃銅 / 紫銅', '黃銅 1~4mm ／ 紫銅 1~2mm', '氮氣 N₂ / 氧氣 O₂', '黃銅 3~35 ／ 紫銅 8~20 m/min']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 三相 220V 60A 獨立電源（需含專用接地線）。\n2. 需自備切割輔助氣體壓力需求：高純度氮氣 N₂（切割氣壓 20kg）及氧氣 O₂（切割氣壓 5kg）。\n3. 機台建議預留空間：長 15.5 米 × 寬 3.1 米 × 高 2.35 米。'
+      },
+      {
+        id: 'vf6524g_6k',
+        category: 'tube',
+        dmType: 'vf60g',
+        label: 'VF-6524G (6000W) 三氣動卡盤切管機（未稅 4,300,000 元 / 含稅 4,515,000 元）',
+        name: '光纖雷射三氣動卡盤切管機',
+        model: 'VF-6524G（6000W 創鑫雷射源）',
+        price: 4300000,
+        paymentPlan: '40-50-10',
+        delivery: '75 個工作天',
+        consumableType: 'cutting',
+        lineItems: [
+          { name: '穩變一體升壓器', spec: '80KVA 穩壓器', qty: 1, price: 0, isGift: true },
+          { name: '整機保固（保固內正常使用下，除了消耗品，其他配件皆直接更新）', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '波刺 BLT422T 切割頭',
+          'X軸行程：6500mm ／ Y軸行程：700mm ／ Z軸行程：350mm',
+          '切管機專用卡盤（前、中、後三卡盤）潤淵 240 卡盤（承重1500KG、夾管直徑 20–240mm）',
+          'A傳動系統（齒輪齒條）YYC ／ B傳動系統（直線導軌）PMI',
+          '切割數控系統 柏楚 FSCUT 5000A',
+          '減速機 摩多利',
+          '氣路控制（含比例閥）SMC 日製',
+          '交流伺服電機及驅動器 安川 YASKAWA',
+          '同飛水冷系統（保固一年）',
+          '半自動上料 6.5m（4組上料架＋伺服支撐，滾輪改為尼龍材質）及輔助下料架（6m 4組浮動支撐板）'
+        ],
+        capTitle: 'VF-6524G（6000W）品質切割能力參數表',
+        capHeaders: ['雷射瓦數', '品質切割不鏽鋼厚度', '品質切割氧氣黑鐵厚度', '品質切割鋁厚度'],
+        capabilities: [
+          ['6000 瓦', '8 mm', '16 mm', '5 mm']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 三相 220V 75A 獨立電源（需含地線）。\n2. 需自備切割輔助氣體壓力需求：氮氣（切割氣壓 20kg）及氧氣（切割氣壓 5kg）。\n3. 機台尺寸：長 16.1 米 × 寬 3.15 米 × 高 2.35 米。'
+      },
+      {
+        id: 'eg_s3015_3000w',
+        category: 'sheet',
+        dmType: 'egs3015',
+        label: 'EG-S3015-3000W 入門款單工作台光纖雷射切割機（凱普林 3000W / 超控系統）（未稅 899,000 元）',
+        name: '單工作台光纖雷射切割機（入門主打款）',
+        model: 'EG-S3015-3000W（凱普林 BWT 3000W / 超控自動調焦與數控系統）',
+        price: 899000,
+        paymentPlan: '40-50-10',
+        delivery: '45 個工作天',
+        consumableType: 'cutting',
+        lineItems: [
+          { name: '雙溫雙控工業冷水機（3000W 專用型）', spec: '埃維塔 1 套（內含）', qty: 1, price: 0, isGift: true },
+          { name: '電動定時定量自動潤滑系統 ＋ 抽屜式下料集料推車', spec: '標準附屬配備', qty: 1, price: 0, isGift: true },
+          { name: '整機保固服務（保固內正常使用下，除消耗品外配件直接更新）', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射光源系統：凱普林（BWT）3000W 高功率光纖雷射源（高光束品質、穩定耐用）',
+          '外光路與切割頭：超控自動調焦光纖雷射切割頭（智慧調高、防撞保護）',
+          '數控與工控系統：超控專業雷射切割專用數控系統 ＋ 工業級工控電腦主機 ＋ 內置式電控箱',
+          '機台床身結構：3015 高剛性管焊床身（經高溫回火去應力處理、噴砂除鏽及五面體龍門銑床精密加工）',
+          '伺服與傳動系統：雷賽伺服馬達及驅動器（750W × 3 + 400W 附煞車）＋ 新寶（SHIMPO）行星式減速機',
+          '導軌齒排配置：25 型重負荷線性滑軌 ＋ 精密研磨級 2M 斜齒輪／齒排',
+          '冷卻氣路與附屬配備：埃維塔 3000W 雙溫雙控工業冷水機 ＋ 正泰氣路控制組件 ＋ 電動自動潤滑系統 ＋ 抽屜式接料車'
+        ],
+        capTitle: 'EG-S3015-3000W（凱普林 3000W）技術參數與參考切割厚度表',
+        capHeaders: ['技術參數 / 材質', '規格數據 / 參考厚度', '輔助氣體 / 精度', '工藝與結構特點'],
+        capabilities: [
+          ['有效切割行程', '3010 × 1510 mm（X 1510 / Y 3010 / Z 100mm）', '定位 ±0.05mm / 重複 ±0.03mm', '最大空移速度 40 m/min ｜ 加速度 0.4G'],
+          ['不鏽鋼（白鐵）', '品質切割 1 – 6 mm', '高純度氮氣 N₂', '亮面無氧化切割、切縫細膩無毛刺'],
+          ['碳鋼（黑鐵）', '品質切割 1 – 14 mm', '氧氣 O₂ / 高壓空氣', '高剛性管焊床身，中厚板下料穩定'],
+          ['鋁合金 / 鍍鋅板', '鋁合金 1–3mm ／ 鍍鋅板 1–5mm', '高純度氮氣 N₂', '自動調焦隨動保護，操作簡單易上手']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 電源輸入規格：需自備 三相 380V / 50Hz–60Hz 獨立電源（需含專用接地線；若廠內為 220V 可另行選配升壓變壓器）。\n2. 切割輔助氣體：高純度氮氣 N₂、氧氣 O₂ 及無水無油壓縮空氣。\n3. 工作環境溫度：5–40°C，請預留 3015 單工作台機台及抽屜式接料車拉出空間。'
+      },
+      {
+        id: 'vf_30_sheet',
+        category: 'sheet',
+        dmType: 'vf30',
+        label: 'VF-30 單平台光纖雷射切割機（3000×1500mm / 3000W–12000W / 80m/min）',
+        name: 'VF-30 光纖雷射切割機（高剛性單平台）',
+        model: 'VF-30（3000×1500mm / 3000W–12000W / 80m/min）',
+        price: 1190000,
+        paymentPlan: '40-50-10',
+        delivery: '45 個工作天',
+        consumableType: 'cutting',
+        lineItems: [
+          { name: '穩變一體升壓器', spec: '220V升380V 60Hz 80KVA 工業穩壓升壓器', qty: 1, price: 0, isGift: true },
+          { name: '整機保固服務', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '加工範圍（長×寬）：3000 × 1500 mm（X 軸行程 1500mm ／ Y 軸行程 3000mm）',
+          '運動精度與速度：X/Y 軸定位精度 ±0.05 mm/m ｜ 重複定位精度 ±0.03 mm ｜ 最大速度 80 m/min',
+          '雷射光源功率：3000W – 12000W 一線品牌光纖雷射源（總電源防護等級 IP54）',
+          '傳動與橫樑：日本伺服驅動系統 ＋ 進口高精度滾珠螺桿與線性導軌 ＋ 航空級鋁龍門橫樑',
+          '隨動與冷卻：非接觸式隨動切割系統（保證板材無損傷）＋ 工業級雙溫冷水機'
+        ],
+        capTitle: 'VF-30 光纖雷射切割機適用材料與厚度範圍',
+        capHeaders: ['金屬材料類型', '可切割厚度範圍', '輔助氣體', '應用工藝特點'],
+        capabilities: [
+          ['碳鋼板（黑鐵）', '0.5 – 20 mm（3000W 品質切割 14mm）', '氧氣 O₂ / 高壓空氣', '切割速度更快、切口垂直光滑'],
+          ['不鏽鋼板（白鐵）', '0.5 – 10 mm（3000W 品質切割 6mm）', '高純度氮氣 N₂', '無氧化亮面切割、無掛渣'],
+          ['鋁合金 / 鍍鋅 / 電解板', '0.5 – 8 mm（3000W 品質切割 3mm）', '高純度氮氣 N₂', '非接觸式自動隨動不傷板面'],
+          ['黃銅與紅銅等金屬材料', '0.5 – 8 mm', '氮氣 N₂ / 氧氣 O₂', '高穩定光路，抗高反光保護']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備三相 220V 獨立電源（透過穩變升壓至 380V / 60Hz，需含專用接地線）。\n2. 需自備切割輔助氣體（氮氣 N₂、氧氣 O₂ 及無水無油壓縮空氣）。\n3. 標準 3015 幅面機台佔地精巧，適合一般廠房快速投產。'
+      },
+      {
+        id: 'vf_60_sheet',
+        category: 'sheet',
+        dmType: 'vf60',
+        label: 'VF-60 單平台光纖雷射切割機（6000×1500 / 2000 / 2500mm / 100m/min）',
+        name: 'VF-60 單平台光纖雷射切割機',
+        model: 'VF-60（6000×1500 / 2000 / 2500mm / 3000W–30000W）',
+        price: 1850000,
+        paymentPlan: '40-50-10',
+        delivery: '60 個工作天',
+        consumableType: 'cutting',
+        lineItems: [
+          { name: '穩變一體升壓器', spec: '220V升380V 60Hz 穩壓器', qty: 1, price: 0, isGift: true },
+          { name: '整機保固服務', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '加工範圍可選：6000×1500mm / 6000×2000mm / 6000×2500mm 單平台大幅面',
+          '運動精度：X/Y 軸定位精度 ±0.05mm/m ｜ 重複定位精度 ±0.03mm ｜ 最大速度 100m/min',
+          '床身工藝：高剛性退火焊接床身，獨家製造工藝保證連續使用 20 年不變形',
+          '核心配置：一線品牌雷射源（3000W–30000W 可選）＋ 進口導軌傳動原裝件 ＋ 柏楚數控系統'
+        ],
+        capTitle: 'VF-60 單平台光纖雷射切割機加工能力摘要',
+        capHeaders: ['金屬材料類型', '可切割厚度範圍', '輔助氣體', '設備特點'],
+        capabilities: [
+          ['碳鋼 / 鍍鋅 / 電解 / 冷軋板', '1 – 50 mm（依功率配置）', '氧氣 O₂ / 高壓空氣', '標準化大幅面，完美適配 6 米長板材'],
+          ['不鏽鋼板', '1 – 40 mm（依功率配置）', '高純度氮氣 N₂', '光束品質佳、光路精準穩定'],
+          ['鋁合金 / 黃銅 / 紅銅', '鋁 1–30mm ／ 銅 1–10mm', '氮氣 N₂ / 氧氣 O₂', '極低耗電量設計，有效控管營運成本']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 三相 220V 獨立電源（需含專用接地線）。\n2. 需自備切割輔助氣體（氮氣 N₂、氧氣 O₂ 及無水無油壓縮空氣）。\n3. 6米長床身請預留進廠吊裝與四周維護空間。'
+      },
+      {
+        id: 'vf_30h_40h_60h',
+        category: 'sheet',
+        dmType: 'vf30h',
+        label: 'VF-30H / 40H / 60H 光纖雷射交換台切割機（3000W–30000W / 100m/min）',
+        name: '光纖雷射交換台切割機',
+        model: 'VF-30H / 40H / 60H（全包圍平行雙交換台 / 100m/min）',
+        price: 2200000,
+        paymentPlan: '40-50-10',
+        delivery: '60 個工作天',
+        consumableType: 'cutting',
+        lineItems: [
+          { name: '穩變一體升壓器', spec: '220V升380V 60Hz 穩壓器', qty: 1, price: 0, isGift: true },
+          { name: '整機保固服務', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '加工範圍：3000×1500mm*2 / 4000×2000mm*2 / 6000×2500mm*2（快速平行雙交換台）',
+          '運動精度：X/Y 軸定位精度 ±0.05mm/m ｜ 重複定位精度 ±0.03mm ｜ 最大速度 100m/min',
+          '數控系統：柏楚（BoChu）總線式平面雷射切割系統',
+          '雷射光源：選用一線品牌雷射源（3000W – 30000W），確保光束質量更卓越',
+          '防護與結構：歐盟 CE 標準全包圍防護外罩 ＋ 航太鋁龍門橫樑 ＋ 中空分段式除塵床身（20年不變形）'
+        ],
+        capTitle: 'VF-30H / 40H / 60H 適用材料與切割範圍',
+        capHeaders: ['金屬材料類型', '可切割厚度範圍', '輔助氣體', '應用工藝特性'],
+        capabilities: [
+          ['碳鋼板 / 不鏽鋼板', '0.5 – 50 mm（依選配功率）', '氧氣 O₂ / 高純度氮氣 N₂', '平行雙交換台上下料零等待，產能倍增'],
+          ['鍍鋅板 / 電解板 / 冷軋板', '全厚度高效率適用', '高壓空氣 / 氮氣 N₂', '非接觸式隨動保護，保證切面無損'],
+          ['鋁合金板 / 黃銅與紅銅', '鋁 0.5–30mm ／ 銅 0.5–20mm', '氮氣 N₂ / 氧氣 O₂', '全封閉式負壓抽塵，無煙塵污染']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 三相 220V 獨立電源（需含專用接地線）。\n2. 需自備無水無油壓縮空氣（≥ 1.6 MPa）與高純度氮氣 N₂、氧氣 O₂ 氣源。\n3. 請預留平行雙交換台進出與集塵器安裝空間。'
+      },
+      {
+        id: 'vf_12025_gantry',
+        category: 'sheet',
+        dmType: 'vf12025',
+        label: 'VF-12025 地軌式大幅面光纖雷射切割機（可定制 0–45° 坡口切割 / 1.5G）',
+        name: '地軌式大幅面光纖雷射切割機（可定制坡口切割）',
+        model: 'VF-12025（12000×2500mm / 12000W–60000W / 1.5G）',
+        price: 5500000,
+        paymentPlan: '40-50-10',
+        delivery: '75 個工作天',
+        consumableType: 'cutting',
+        lineItems: [
+          { name: '大功率專用穩壓器與冷水機組', spec: '匹配萬瓦級雷射源', qty: 1, price: 0, isGift: true },
+          { name: '整機保固服務', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '加工範圍：12000 × 2500 mm（長度 / 寬度可依需求客製化擴展）',
+          '運動性能：X/Y 軸定位精度 ±0.05mm ｜ 重複定位精度 ±0.03mm ｜ 加速度 1.5G',
+          '機台結構：強化型焊接機台經高溫回火與振動時效處理，結合中空機台與無骨架工作台設計',
+          '除塵環保：分時、分區、分段智慧強力除塵裝置，實現綠色環保生產',
+          '切割機能：柏楚總線控制系統 ＋ 雙冷卻防撞切割頭（可選配 0°–45° 坡口切割一次成型）'
+        ],
+        capTitle: 'VF-12025 地軌式超大幅面重型切割應用參數',
+        capHeaders: ['加工應用領域', '適用板材規格', '坡口與除塵工藝', '主要應用產業'],
+        capabilities: [
+          ['超大幅面厚板下料', '12 米整張厚碳鋼 / 不鏽鋼（12KW–60KW）', '可選配 0°–45° 坡口一次成型', '船舶重工、鋼結構、石油化工'],
+          ['重型結構件精密切割', '長寬可依廠房地軌客製延長', '分區自動跟隨抽風除塵', '專用車輛製造、工程機械等領域']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需依最終選配萬瓦級功率準備三相獨立工業電源與專用接地。\n2. 需預先依地基圖施作地軌混凝土基礎。\n3. 需自備液態氮、液態氧及無水無油壓縮空氣。'
+      },
+      {
+        id: 'weld_1500w_water_dm',
+        category: 'welder',
+        dmType: 'welder',
+        label: '水冷式手持光纖雷射焊接機（1500W / 2000W / 3000W / 光纖線10M / 焊深4-8mm）',
+        name: '水冷式手持光纖雷射焊接機（工業連續重載型）',
+        model: 'FL-1500W / 2000W / 3000W（水冷一體機 / 10米光纖線）',
+        price: 370000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'welding',
+        lineItems: [
+          { name: '專用護目鏡 ＋ 自動送絲填料系統', spec: '附贈 1.2mm 焊絲（白鐵/黑鐵/鋁三擇一）', qty: 1, price: 0, isGift: true },
+          { name: '高純度氬氣（含鋼瓶）及活塞式氬氣錶', spec: '優惠贈送', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '設備功率與冷卻：1500W / 2000W / 3000W 創鑫高穩定光纖雷射源，內置雙溫雙控工業水冷機',
+          '光纖線與焊深：標配 10 米超長高柔韌光纖線，最大單面焊接厚度可達 4–8 mm',
+          '光斑與手感：光斑寬度 0.2–5mm 連續可調，智能交互控制系統（HMI），機重約 175KG',
+          '完美焊道與噴嘴：焊縫美觀、無焊疤、無變色、焊後無需打磨拋光，可配置多款專業噴嘴'
+        ],
+        capTitle: '手持光纖雷射焊接機（水冷／風冷雙系列對照）',
+        capHeaders: ['設備型號分類', '設備功率與冷卻方式', '光纖線長 / 最大焊厚', '光斑寬度 / 整機重量'],
+        capabilities: [
+          ['水冷重載系列', '1500W – 2000W – 3000W（雙溫水冷）', '10M 光纖線 ／ 4–8 mm', '0.2–5 mm 可調 ／ 175 KG'],
+          ['風冷便攜系列', '1200W（高效強制風冷・免加水）', '4.4M 光纖線 ／ 5 mm', '0.2–5 mm 可調 ／ 50 KG']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 單相 220V 40A–75A 獨立電源（依功率配置，需含接地線）。\n2. 需自備保護氣體：高純度氬氣或氮氣（輸出氣壓 4–5kg）。\n3. 隨附專用護目鏡、自動送絲填料系統及多種規格紫銅噴嘴。'
+      },
+      {
+        id: 'weld_1200w_air',
+        category: 'welder',
+        dmType: 'welder',
+        label: 'FL-1200W 風冷便攜式手持雷射焊接機（重50KG・體積縮小2倍・焊深5mm）（未稅 180,000 元）',
+        name: '風冷便攜式手持光纖雷射焊接機',
+        model: 'FL-1200W（1200W 風冷型 / 重50KG / 體積縮小2倍）',
+        price: 180000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'welding',
+        lineItems: [
+          { name: '專用護目鏡 ＋ 自動單送絲填料系統', spec: '附贈 1.2mm 白鐵絲 ＋ 活塞式氬氣錶', qty: 1, price: 0, isGift: true },
+          { name: '整機保固服務', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '輕巧風冷設計：相比傳統水冷焊接機，重量大幅降低 50%（僅 50KG），體積縮小 2 倍',
+          '高效散熱系統：採用超大面積全鋁精密風冷散熱器，開機即用無需等待預熱',
+          '焊接能力參數：雷射波長 1064–1080nm，最大焊接厚度 5mm，光斑寬度 0.2–5mm 可調',
+          '隨附全套配件：專用護目鏡、自動單送絲填料系統、6 種焊接噴嘴及 10 片保護鏡片'
+        ],
+        capTitle: 'FL-1200W 風冷便攜式手持雷射焊接機參數表',
+        capHeaders: ['技術參數項目', 'FL-1200W 風冷型規格', '適用材料', '便攜優勢'],
+        capabilities: [
+          ['功率 / 冷卻 / 重量', '1200W ／ 強制風冷（免水箱）／ 50 KG', '不鏽鋼、碳鋼、鍍鋅板、鋁合金', '重量減半、體積縮小 2 倍，單人可搬運'],
+          ['最大焊厚 / 光斑寬度', '最大焊接厚度 5 mm ／ 光斑 0.2–5 mm', '高純度氬氣 / 氮氣（4–5kg）', '開機即用無需預熱，適合現場安裝工程']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 單相 220V 40A 獨立電源（需含接地線）。\n2. 需自備保護氣體：高純度氬氣或氮氣（輸出氣壓 4–5kg）。\n3. 標準隨機附贈噴嘴共 6 種及保護鏡片 10 片。'
+      },
+      {
+        id: 'weld_1500w_single',
+        category: 'welder',
+        dmType: 'welder',
+        label: 'FL-1500W 手持光纖雷射焊接機（單擺經濟版・含30片保護鏡）（未稅 170,000 元）',
+        name: '手持光纖雷射焊接機（單擺經濟版）',
+        model: 'FL-1500W（1500W 雷射源 / 單擺式焊接頭）',
+        price: 170000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'welding',
+        lineItems: [
+          { name: '專用護目鏡 ＋ 自動單送絲填料系統', spec: '附贈 1.2mm 焊絲（白鐵/黑鐵/鋁三擇一）', qty: 1, price: 0, isGift: true },
+          { name: '加贈 20 片保護鏡片（合計 30 片）', spec: '超值耗材優惠贈送', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射器：1500W 高穩定光纖雷射源',
+          '焊接槍頭：單擺式雷射焊接頭（內建 9 組常用工藝參數記憶快捷切換）',
+          '冷卻系統：工業級雙溫水冷機（內置一體型）',
+          '隨附保護鏡片合計 30 片（標準 10 片 ＋ 額外加贈 20 片），大幅降低耗材成本'
+        ],
+        capTitle: 'FL-1500W 手持光纖雷射焊接機焊接融深參數',
+        capHeaders: ['焊接材料', '最大焊接融深', '保護氣體', '適用板材範圍'],
+        capabilities: [
+          ['不鏽鋼 / 碳鋼', '4 mm', '高純度氬氣 / 氮氣', '0.5–4.0mm 廚具、機箱、管件高速焊接'],
+          ['鋁合金', '3 mm', '高純度氬氣', '0.8–3.0mm 鋁件填絲焊接']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 單相 220V 40A 獨立電源（需含接地線）。\n2. 機台尺寸：長 111cm × 寬 66cm × 高 116cm。'
+      },
+      {
+        id: 'weld_2000w_dualwire',
+        category: 'welder',
+        dmType: 'welder',
+        label: 'FL-2000W 手持光纖雷射焊接機（雙送絲重載型）（未稅 350,000 元）',
+        name: '手持光纖雷射焊接機（雙送絲重載型）',
+        model: 'FL-2000W（2000W 創鑫雷射源 / 自動雙送絲）',
+        price: 350000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'welding',
+        lineItems: [
+          { name: '自動雙送絲填料系統 ＋ 專用護目鏡', spec: '附贈 1.2mm 白鐵絲 2 捲', qty: 1, price: 0, isGift: true },
+          { name: '原廠保護鏡片耗材包（共 20 片）', spec: '優惠贈送', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射器：2000W 創鑫（Maxphotonics）高功率光纖雷射源',
+          '送絲配置：升級款「自動雙送絲填料系統」，大間隙拼接填料更飽滿、焊接效率倍增',
+          '贈品配件：專用護目鏡、自動雙送絲系統、1.2mm 白鐵絲 2 捲、保護鏡片共 20 片'
+        ],
+        capTitle: 'FL-2000W 雙送絲手持雷射焊接機焊接融深參數',
+        capHeaders: ['焊接材料', '最大焊接融深', '保護氣體', '雙送絲優勢說明'],
+        capabilities: [
+          ['不鏽鋼 / 碳鋼', '5–6 mm', '高純度氬氣 / 氮氣', '雙絲同步送進，可填補較寬焊縫間隙'],
+          ['鋁合金', '4 mm', '高純度氬氣', '高能量密度深熔焊，焊道強度高']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 單相 220V 50A 獨立電源（需含接地線）。\n2. 機台尺寸：長 111cm × 寬 66cm × 高 116cm。'
+      },
+      {
+        id: 'weld_3000w_dualwire',
+        category: 'welder',
+        dmType: 'welder',
+        label: 'FL-3000W 手持光纖雷射焊接機（雙擺/雙送絲旗艦型）（未稅 650,000 元）',
+        name: '高功率手持光纖雷射焊接機（雙擺 / 雙送絲旗艦型）',
+        model: 'FL-3000W（3000W 創鑫雷射源 / 雙擺式 / 新款雙送絲）',
+        price: 650000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'welding',
+        lineItems: [
+          { name: '自動雙送絲填料系統（新款適用 3000 瓦）', spec: '附贈 1.6mm 白鐵/黑鐵 或 1.2mm 鋁絲（三擇一）', qty: 1, price: 0, isGift: true },
+          { name: '專用護目鏡 ＋ 高純度氬氣及氬氣錶', spec: '全套優惠贈送', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射器：3000W 創鑫（Maxphotonics）高功率光纖雷射源',
+          '焊接槍頭：3000W 專用雙擺式水冷雷射焊接頭（含遠程調整功能）',
+          '送絲系統：自動雙送絲填料系統（新款適用 3000 瓦，支援 1.6mm 粗焊絲高速熔敷）',
+          '冷卻系統：大冷量工業級雙溫水冷機（內置一體型）'
+        ],
+        capTitle: 'FL-3000W 旗艦型手持雷射焊接機焊接融深參數',
+        capHeaders: ['焊接材料', '最大焊接融深', '保護氣體', '重型焊接工藝能力'],
+        capabilities: [
+          ['不鏽鋼 / 碳鋼', '6–8 mm', '高純度氬氣 / 氮氣', '中厚板壓力容器、機械底座高強度滿焊'],
+          ['鋁合金', '5 mm', '高純度氬氣', '5mm 鋁結構件深熔無氣孔焊接']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 單相 220V 75A 獨立電源（需含接地線）。\n2. 機台尺寸：長 111cm × 寬 66cm × 高 116cm。'
+      },
+      {
+        id: 'clean_1200w_air_dm',
+        category: 'cleaner',
+        dmType: 'cleaner',
+        label: '1200W 風冷手持光纖雷射除鏽機（掃描寬度 300mm / 六種清洗模式 / 10米線纜）',
+        name: '風冷手持光纖雷射除鏽清洗機（300mm 寬幅清洗）',
+        model: 'FL-1200W（1200W 風冷型 / 焦距 500mm / 掃描寬度 300mm）',
+        price: 320000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'welding',
+        lineItems: [
+          { name: '專用護目鏡 ＋ 原廠保護鏡片 10 片', spec: '優惠贈送', qty: 1, price: 0, isGift: true },
+          { name: '整機保固服務', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '設備功率與冷卻：1200W 高穩定光纖雷射器，高效風冷散熱系統（獨立散熱風道確保連續作業）',
+          '焦距與超寬掃描：焦距 500mm，掃描寬度可達 300mm 連續可調，雷射功率 10%–100% 連續線性可調',
+          '六種清洗模式：支援「直線 / 矩形 / 圓形 / 正弦波 / 雙螺旋 / 自由模式」六種光斑模式',
+          '線纜與環保優勢：標配 10 米長線纜，純物理無介質、無藥劑、無塵、無水綠色環保清洗，不損傷零件基體'
+        ],
+        capTitle: '手持光纖雷射除鏽清洗機技術參數與應用',
+        capHeaders: ['技術參數項目', '規格數值', '六種清洗模式', '適用清洗對象'],
+        capabilities: [
+          ['功率 / 冷卻 / 焦距', '1200W ／ 風冷 ／ 焦距 500mm', '直線、矩形、圓形、正弦波、雙螺旋、自由模式', '樹脂、油漆、油污、污垢、鏽跡、塗層、鍍層、氧化層'],
+          ['掃描寬度 / 線纜長度', '可達 300mm 連續可調 ／ 標配 10 米', '10%–100% 功率連續精密可調', '船舶、汽修、橡膠模具、高端機床、軌道交通及環保清洗']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 單相 220V 40A 獨立電源（需含接地線）。\n2. 需自備無水無油壓縮空氣（輸出氣壓 4–5kg）保護鏡片。\n3. 亦可選配機械手臂實現全自動化產線清洗。'
+      },
+      {
+        id: 'clean_1000w',
+        category: 'cleaner',
+        dmType: 'cleaner',
+        label: 'FL-1000W 水冷手持光纖雷射除鏽機（雙擺清洗模式）（未稅 290,000 元）',
+        name: '水冷手持光纖雷射除鏽清洗機',
+        model: 'FL-1000W（1000W 創鑫雷射源 / 水冷一體機）',
+        price: 290000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'welding',
+        lineItems: [
+          { name: '專用護目鏡 ＋ 原廠保護鏡片 10 片', spec: '優惠贈送', qty: 1, price: 0, isGift: true },
+          { name: '整機保固服務', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射器：1000W 創鑫（Maxphotonics）光纖雷射源',
+          '除鏽槍頭：雙擺式雷射除鏽頭，支援多種光斑清洗模式連續可調',
+          '冷卻系統：工業級雙溫水冷機（內置一體型）'
+        ],
+        capTitle: 'FL-1000W 水冷手持光纖雷射除鏽清洗機參數摘要',
+        capHeaders: ['清洗應用項目', '清洗寬度與模式', '防護氣體', '清洗工藝特點'],
+        capabilities: [
+          ['金屬表面除鏽 / 除氧化皮', '雙擺多模式連續可調', '潔淨乾燥壓縮空氣', '迅速剝離浮鏽與氧化層，還原金屬本色']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 單相 220V 30A 獨立電源（需含接地線）。\n2. 需自備無水無油壓縮空氣（輸出氣壓 4–5kg）。'
+      },
+      {
+        id: 'clean_1500w',
+        category: 'cleaner',
+        dmType: 'cleaner',
+        label: 'FL-1500W 水冷手持光纖雷射除鏽機（未稅 390,000 元）',
+        name: '水冷手持光纖雷射除鏽清洗機',
+        model: 'FL-1500W（1500W 創鑫雷射源 / 水冷一體機）',
+        price: 390000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'welding',
+        lineItems: [
+          { name: '專用護目鏡 ＋ 原廠保護鏡片 10 片', spec: '優惠贈送', qty: 1, price: 0, isGift: true },
+          { name: '整機保固服務', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射器：1500W 創鑫（Maxphotonics）高效率光纖雷射源',
+          '冷卻系統：工業級雙溫水冷機（內置一體型），適合長時間連續除鏽作業'
+        ],
+        capTitle: 'FL-1500W 水冷手持光纖雷射除鏽清洗機參數摘要',
+        capHeaders: ['清洗應用項目', '清洗能力', '防護氣體', '清洗效率說明'],
+        capabilities: [
+          ['鋼構 / 模具重度除鏽與漆層剝離', '1500W 連續水冷高能量輸出', '潔淨乾燥壓縮空氣', '大面積除鏽效率大幅提升，不傷底材精度']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 單相 220V 40A 獨立電源（需含接地線）。\n2. 需自備無水無油壓縮空氣（輸出氣壓 4–5kg）。'
+      },
+      {
+        id: 'clean_2000w',
+        category: 'cleaner',
+        dmType: 'cleaner',
+        label: 'FL-2000W 水冷高功率手持光纖雷射除鏽機（未稅 540,000 元）',
+        name: '高功率水冷手持光纖雷射除鏽清洗機',
+        model: 'FL-2000W（2000W 創鑫雷射源 / 水冷旗艦型）',
+        price: 540000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'welding',
+        lineItems: [
+          { name: '專用護目鏡 ＋ 原廠保護鏡片 10 片', spec: '優惠贈送', qty: 1, price: 0, isGift: true },
+          { name: '整機保固服務', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射器：2000W 創鑫（Maxphotonics）高功率光纖雷射源',
+          '冷卻系統：大冷量工業級雙溫水冷機（內置一體型）'
+        ],
+        capTitle: 'FL-2000W 旗艦型手持雷射除鏽清洗機參數摘要',
+        capHeaders: ['清洗應用項目', '清洗能力', '防護氣體', '重工業清洗能力'],
+        capabilities: [
+          ['船舶 / 橋樑 / 模具厚鏽與頑固塗層清除', '2000W 旗艦功率連續重載', '潔淨乾燥壓縮空氣', '無二次廢料產生，符合環保工安規範']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 單相 220V 50A 獨立電源（需含接地線）。\n2. 需自備無水無油壓縮空氣（輸出氣壓 4–5kg）。'
+      },
+      {
+        id: 'mark_fl50_mm',
+        category: 'marker',
+        dmType: 'marker',
+        label: 'FL-50 檯桌式光纖雷射雕刻機（Making Mate 台灣軟體）（未稅 262,000 元）',
+        name: '檯桌式光纖雷射雕刻機（Making Mate 台灣軟體）',
+        model: 'FL-50（50W 創鑫光源 / 110×110mm / 附150/200mm鏡頭升級）',
+        price: 262000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'marking',
+        lineItems: [
+          { name: '手動 Z 軸密封架台（60cm）＋ 150mm / 200mm 場鏡升級', spec: '優惠贈送', qty: 1, price: 0, isGift: true },
+          { name: '台灣全新桌上型電腦主機與 21 吋液晶螢幕', spec: 'Intel i3-14100 / ASUS主機板 / 8GB / 512G SSD / Win10 Pro', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射光源：50W 創鑫光纖雷射源（波長 1064nm，強制空冷，免加水冷液）',
+          '振鏡系統：高精度歐亞高速掃描振鏡（重複定位精度 0.01mm）',
+          '印字範圍：標準 110×110mm（隨附升級 150mm / 200mm 大範圍場鏡）',
+          '控制軟體：Making Mate 台灣自動化雷射控制軟體（支援自動跳號、QR Code、條碼、DXF/AI）',
+          '電腦配備：台灣組裝全新電腦主機（Intel i3-14100 / ASUS主機板 / 8GB DDR4 / 512G M.2 SSD / Win10 Pro / 21吋螢幕）'
+        ],
+        capTitle: 'FL-50 檯桌式光纖雷射雕刻機技術參數摘要',
+        capHeaders: ['技術規格項目', '參數數值', '軟體與電腦規格', '適用雕刻材料'],
+        capabilities: [
+          ['雷射波長 / 功率', '1064nm / 50W 創鑫光纖源', 'Making Mate 台灣軟體', '不鏽鋼、鋁合金、銅、鐵、電鍍層'],
+          ['印字範圍 / 精度', '110×110mm（附150/200mm鏡頭）/ 0.01mm', 'i3-14100 / 8G / 512G / Win10 Pro', '工程塑膠、陽極處理件、五金工具銘牌']
+        ],
+        computerSpecs: {
+          title: '隨機附贈台灣電腦主機與系統規格明細',
+          rows: [
+            ['處理器 / 主機板', 'Intel Core i3-14100 處理器 ／ 華碩 ASUS 原廠主機板'],
+            ['記憶體 / 硬碟', '8GB DDR4 記憶體 ／ 512GB M.2 高速固態硬碟（SSD）'],
+            ['作業系統 / 螢幕', 'Windows 10 專業版正版授權 ／ 21 吋高解析液晶螢幕'],
+            ['打標軟體 / 架台', 'Making Mate 台灣自動化打標軟體 ／ 手動 Z 軸密封架台（60cm）＋ 150/200mm 鏡頭升級']
+          ]
+        },
+        siteNotes: '1. 電源需求：單相 110V 60Hz（一般標準三孔接地插座即可運作）。\n2. 強制空冷設計，無需外接冷水機或輔助氣體。'
+      },
+      {
+        id: 'mark_fl30_io',
+        category: 'marker',
+        dmType: 'marker',
+        label: 'FL-30 攜帶式光纖雷射雕刻機（含 IO）（未稅 241,000 元）',
+        name: '攜帶式光纖雷射雕刻機（含自動化 IO 介面）',
+        model: 'FL-30（30W 銳科光源 / 光纜 1.5 米 / Making Mate）',
+        price: 241000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'marking',
+        lineItems: [
+          { name: '手動 Z 軸密封架台（60cm）', spec: '優惠贈送', qty: 1, price: 0, isGift: true },
+          { name: '台灣全新桌上型電腦主機與 21 吋液晶螢幕', spec: 'Intel i3-14100 / ASUS主機板 / 8GB / 512G SSD / Win10 Pro', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射光源：30W 銳科（Raycus）光纖雷射源（光纜線長 1.5 米，強制空冷）',
+          '自動化介面：內建工業自動化 I/O 觸發介面，可對接外部感應器或產線訊號',
+          '印字範圍：110 × 110 mm ｜ 高精度歐亞振鏡（重複定位精度 0.01mm）'
+        ],
+        capTitle: 'FL-30 攜帶式光纖雷射雕刻機技術參數摘要',
+        capHeaders: ['技術規格項目', '參數數值', '軟體與電腦規格', '適用雕刻材料'],
+        capabilities: [
+          ['雷射光源 / 光纜', '30W 銳科光纖源（光纜 1.5 米）', 'Making Mate 台灣軟體（含 IO）', '各類金屬零件、銘牌、五金工具'],
+          ['印字範圍 / 精度', '110 × 110 mm ／ 重複精度 0.01mm', 'i3-14100 / 8G / 512G / Win10 Pro', '機身輕巧可攜帶，適合多工位彈性作業']
+        ],
+        computerSpecs: {
+          title: '隨機附贈台灣電腦主機與系統規格明細',
+          rows: [
+            ['處理器 / 主機板', 'Intel Core i3-14100 處理器 ／ 華碩 ASUS 原廠主機板'],
+            ['記憶體 / 硬碟', '8GB DDR4 記憶體 ／ 512GB M.2 高速固態硬碟（SSD）'],
+            ['作業系統 / 螢幕', 'Windows 10 專業版正版授權 ／ 21 吋高解析液晶螢幕'],
+            ['打標軟體 / 架台', 'Making Mate 台灣軟體（支援 IO 觸發）／ 手動 Z 軸密封架台（60cm）']
+          ]
+        },
+        siteNotes: '1. 電源需求：單相 110V 60Hz（一般標準三孔接地插座）。\n2. 內建自動化 I/O 接口，支援腳踏開關或產線感應器自動觸發打標。'
+      },
+      {
+        id: 'mark_fl50_ezcad',
+        category: 'marker',
+        dmType: 'marker',
+        label: 'FL-50 檯面式經濟型光纖雷射雕刻機（Ezcad）（含稅 100,000 元）',
+        name: '檯面式經濟型光纖雷射雕刻機',
+        model: 'FL-50（50W 銳科光源 / 150×150mm / Ezcad 軟體）',
+        price: 95238,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'marking',
+        lineItems: [
+          { name: '標準紅光雙點對焦定位與腳踏開關', spec: '內含配件', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射光源：50W 銳科（Raycus）高穩定光纖雷射源',
+          '振鏡與範圍：歐亞高速掃描振鏡，印字範圍 150 × 150 mm',
+          '控制軟體：Ezcad 專業雷射控制軟體（支援 DXF / PLT / AI / BMP / 流水號與條碼）'
+        ],
+        capTitle: 'FL-50 檯面式經濟型光纖雷射雕刻機參數摘要',
+        capHeaders: ['技術規格項目', '參數數值', '軟體與電源規格', '適用材料'],
+        capabilities: [
+          ['雷射功率 / 範圍', '50W 銳科光纖源 / 150 × 150 mm', 'Ezcad 控制軟體（需自備電腦）', '不鏽鋼、鋁合金、銅、鐵、電鍍件'],
+          ['機身重量 / 電壓', '約 30 kg / 單相 220V / 110V 60Hz', '含雙紅光對焦與腳踏開關', '高 CP 值入門首選，含稅價 10 萬元整']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 電源需求：單相 220V / 110V 60Hz 皆可使用。\n2. 本方案不含電腦主機，客戶可自備 Windows 筆電或桌機透過 USB 連接使用。'
+      },
+      {
+        id: 'mark_fc30_co2',
+        category: 'marker',
+        dmType: 'marker',
+        label: 'FC-30 檯桌式 CO2 雷射雕刻機（未稅 229,000 元）',
+        name: '檯桌式 CO2 雷射雕刻機',
+        model: 'FC-30（>30W 波長 10600nm / 140×140mm / Making Mate）',
+        price: 229000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'marking',
+        lineItems: [
+          { name: '手動 Z 軸密封架台（80cm）＋ 300×600mm 大底板 ＋ 活動治具壓條 4 組 ＋ 水平儀', spec: '全套優惠贈送', qty: 1, price: 0, isGift: true },
+          { name: '台灣全新桌上型電腦主機與 21 吋液晶螢幕', spec: 'Intel i3-14100 / ASUS主機板 / 8GB / 512G SSD / Win10 Pro', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射光源：> 30W 金屬射頻管 CO2 雷射源（波長 10600nm）',
+          '標準雕刻範圍：140 × 140 mm ｜ 歐亞高速掃描振鏡（重複定位精度 0.01mm）'
+        ],
+        capTitle: 'FC-30 檯桌式 CO2 雷射雕刻機技術參數摘要',
+        capHeaders: ['技術規格項目', '參數數值', '適用非金屬材料', '隨機附贈配件'],
+        capabilities: [
+          ['雷射波長 / 功率', '10600nm CO2 射頻管 / > 30W', '壓克力、木材、皮革、紙箱、玻璃', '手動 Z 軸密封架台（80cm）'],
+          ['雕刻範圍 / 電壓', '140 × 140 mm ／ 單相 220V 60Hz', '陶瓷、矽膠、塑膠包裝、布料', '300×600大底板＋壓條4組＋水平儀']
+        ],
+        computerSpecs: {
+          title: '隨機附贈台灣電腦主機與系統規格明細',
+          rows: [
+            ['處理器 / 主機板', 'Intel Core i3-14100 處理器 ／ 華碩 ASUS 原廠主機板'],
+            ['記憶體 / 硬碟', '8GB DDR4 記憶體 ／ 512GB M.2 高速固態硬碟（SSD）'],
+            ['作業系統 / 螢幕', 'Windows 10 專業版正版授權 ／ 21 吋高解析液晶螢幕'],
+            ['打標軟體 / 贈品', 'Making Mate 台灣軟體 ／ 80cm 架台＋300×600大底板＋治具壓條4組＋水平儀']
+          ]
+        },
+        siteNotes: '1. 電源需求：單相 220V 60Hz 獨立電源（需含接地線）。'
+      },
+      {
+        id: 'mark_fc60_co2',
+        category: 'marker',
+        dmType: 'marker',
+        label: 'FC-60 檯桌式 CO2 雷射雕刻機（未稅 280,000 元）',
+        name: '檯桌式高功率 CO2 雷射雕刻機',
+        model: 'FC-60（>60W 波長 10600nm / 200×200mm / Making Mate）',
+        price: 280000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'marking',
+        lineItems: [
+          { name: '手動 Z 軸密封架台', spec: '優惠贈送', qty: 1, price: 0, isGift: true },
+          { name: '台灣全新桌上型電腦主機與 21 吋液晶螢幕', spec: 'Intel i3-14100 / ASUS主機板 / 8GB / 512G SSD / Win10 Pro', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射光源：> 60W 高功率金屬射頻管 CO2 雷射源（波長 10600nm）',
+          '標準雕刻範圍：200 × 200 mm（大範圍高速振鏡掃描，重複定位精度 0.01mm）'
+        ],
+        capTitle: 'FC-60 檯桌式 CO2 雷射雕刻機技術參數摘要',
+        capHeaders: ['技術規格項目', '參數數值', '適用非金屬材料', '工藝優勢'],
+        capabilities: [
+          ['雷射波長 / 功率', '10600nm CO2 射頻管 / > 60W', '壓克力、木板、皮革、紙箱、玻璃', '60W 高功率，深雕與薄材高速劃切皆宜'],
+          ['雕刻範圍 / 電壓', '200 × 200 mm ／ 單相 220V 60Hz', '食品醫藥包裝、電子元件外殼', '大範圍免頻繁移動工件，產能大幅提升']
+        ],
+        computerSpecs: {
+          title: '隨機附贈台灣電腦主機與系統規格明細',
+          rows: [
+            ['處理器 / 主機板', 'Intel Core i3-14100 處理器 ／ 華碩 ASUS 原廠主機板'],
+            ['記憶體 / 硬碟', '8GB DDR4 記憶體 ／ 512GB M.2 高速固態硬碟（SSD）'],
+            ['作業系統 / 螢幕', 'Windows 10 專業版正版授權 ／ 21 吋高解析液晶螢幕'],
+            ['打標軟體 / 架台', 'Making Mate 台灣自動化打標軟體 ／ 手動 Z 軸密封架台']
+          ]
+        },
+        siteNotes: '1. 電源需求：單相 220V 60Hz 獨立電源（需含接地線）。'
+      },
+      {
+        id: 'mark_hm20_fly',
+        category: 'marker',
+        dmType: 'marker',
+        label: 'HM-20W 飛雕機櫃光纖雷射雕刻機（未稅 180,000 元）',
+        name: '產線飛行式光纖雷射雕刻機櫃',
+        model: 'HM-20W（20W 光纖雷射源 / 110×110mm / 附15.6吋筆電）',
+        price: 180000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'marking',
+        lineItems: [
+          { name: '15.6 吋筆記型電腦 ＋ Making Mate 台灣軟體', spec: '隨附全套控制系統', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射光源：20W 高穩定光纖雷射源（波長 1064nm，印字範圍 110 × 110 mm）',
+          '飛行打標機能：移動式飛雕機櫃設計（重約 40kg），懸臂可直接對接產線輸送帶連續噴印'
+        ],
+        capTitle: 'HM-20W 飛雕機櫃光纖雷射雕刻機參數摘要',
+        capHeaders: ['技術規格項目', '參數數值', '產線對接功能', '適用產業'],
+        capabilities: [
+          ['雷射功率 / 範圍', '20W 光纖雷射源 / 110 × 110 mm', '支援輸送帶動態連續飛行打標', '食品飲料包裝、線材管材、電子產線'],
+          ['機櫃重量 / 電壓', '約 40 kg / 110V / 220V 通用', '附 15.6 吋筆電 ＋ Making Mate', '免油墨耗材、永久防偽標記']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 電源需求：單相 110V / 220V 60Hz 皆可使用。'
+      },
+      {
+        id: 'mark_uv05',
+        category: 'marker',
+        dmType: 'marker',
+        label: 'UV-05 水冷式紫外光雷射雕刻機（未稅 190,000 元）',
+        name: '水冷式紫外光（UV）精密雷射雕刻機',
+        model: 'UV-05（5W JPT_5SE 355nm 紫外光冷光源 / Making Mate）',
+        price: 190000,
+        paymentPlan: '50-50-7d',
+        delivery: '30 個工作天',
+        consumableType: 'marking',
+        lineItems: [
+          { name: '手動 Z 軸密封架台（60cm）', spec: '優惠贈送', qty: 1, price: 0, isGift: true },
+          { name: '台灣全新桌上型電腦主機與 21 吋液晶螢幕', spec: 'Intel i3-14100 / ASUS主機板 / 8GB / 512G SSD / Win10 Pro', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '雷射光源：5W 捷普特 JPT_5SE 355nm 紫外光冷光源（脈衝寬度 < 16ns，聚焦光斑 0.01–0.05mm）',
+          '冷卻系統：精密恆溫水冷機（確保 355nm 紫外光長期穩定輸出）'
+        ],
+        capTitle: 'UV-05 水冷式紫外光雷射雕刻機技術參數摘要',
+        capHeaders: ['技術規格項目', '參數數值', '適用超精細冷加工材料', '工藝優勢'],
+        capabilities: [
+          ['雷射波長 / 脈寬', '355nm 紫外光 / 5W JPT_5SE (<16ns)', '玻璃、水晶、陶瓷、晶圓、PCB電路板', '冷加工不燒焦、不產生微裂紋'],
+          ['聚焦光斑 / 電壓', '0.01 – 0.05 mm ／ 單相 220V 60Hz', '食品藥品包裝瓶、各色塑膠、矽膠、金屬鍍層', '超精細微米級字體與高密度 QR Code 標記']
+        ],
+        computerSpecs: {
+          title: '隨機附贈台灣電腦主機與系統規格明細',
+          rows: [
+            ['處理器 / 主機板', 'Intel Core i3-14100 處理器 ／ 華碩 ASUS 原廠主機板'],
+            ['記憶體 / 硬碟', '8GB DDR4 記憶體 ／ 512GB M.2 高速固態硬碟（SSD）'],
+            ['作業系統 / 螢幕', 'Windows 10 專業版正版授權 ／ 21 吋高解析液晶螢幕'],
+            ['打標軟體 / 架台', 'Making Mate 台灣自動化打標軟體 ／ 手動 Z 軸密封架台（60cm）']
+          ]
+        },
+        siteNotes: '1. 電源需求：單相 220V 60Hz 獨立電源（需含接地線）。'
+      },
+      {
+        id: 'brake_we67k_110t',
+        category: 'brake',
+        dmType: 'brake',
+        label: 'WE67K-110T/3200 電液同步數控折床（DELEM DA53T / ESVP 伺服節能40%）',
+        name: 'WE67K 系列電液同步數控折床',
+        model: 'WE67K-110T/3200（DELEM DA53T / ESVP 伺服節能）',
+        price: 1350000,
+        paymentPlan: '40-50-10',
+        delivery: '60 個工作天',
+        consumableType: 'none',
+        lineItems: [
+          { name: '鍛打整體淬火標準上下折彎模具', spec: '全長 3200mm 標準模組', qty: 1, price: 0, isGift: true },
+          { name: '整機保固服務', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '公稱壓力：1100kN（110T）｜ 工作台長：3200mm ｜ 立柱間距：2600mm ｜ 喉口深度：400mm',
+          '動力系統：ESVP 伺服節能系統（較傳統機型省電約 40%、油溫降低 10–20°C）',
+          '液壓控制：德國 BOSCH-REXROTH 博世力士樂整合式液壓控制系統',
+          '位置檢測：義大利 GIVI MISURE 高精度光學尺（全閉環雙缸同步控制）',
+          '數控系統：荷蘭 DELEM DA53T（10.1 吋彩色 TFT 觸控螢幕，4 軸控制，含 Profile-T 離線軟體）',
+          '偏轉補償：數控機械式自動工作台偏轉補償（Mechanical Crowning）＋ 雙線性滑軌前托料架'
+        ],
+        capTitle: 'WE67K-110T/3200 電液同步數控折床參數摘要',
+        capHeaders: ['設備技術項目', '規格數值', '核心配置品牌', '節能與精度優勢'],
+        capabilities: [
+          ['滑塊行程 / 最大開啟', '200 mm ／ 575 mm', 'BOSCH-REXROTH 液壓 ＋ DELEM DA53T', '雙油缸全閉環同步，折彎角度精準一致'],
+          ['主馬達 / 外形尺寸', '7.5 kW ／ 3750×2202×2700 mm', '義大利 GIVI 光學尺 ＋ 快速上模夾緊', 'ESVP 伺服節能省電 40%，退火機架不變形']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備 三相 220V 獨立電源（需含專用接地線）。\n2. 機台出廠前需自備 46# 抗磨液壓油。\n3. 機台外形尺寸：長 3750 × 寬 2202 × 高 2700 mm，請預留進廠吊裝空間。'
+      },
+      {
+        id: 'custom_blank',
+        category: 'brake',
+        dmType: 'vf30',
+        label: '自訂空白設備模板（手動填入任意設備名稱、規格與價格）',
+        name: '雷射加工設備',
+        model: '自訂型號與規格',
+        price: 500000,
+        paymentPlan: '40-50-10',
+        delivery: '45 個工作天',
+        consumableType: 'none',
+        lineItems: [
+          { name: '整機保固服務', spec: '一年', qty: 1, price: 0, isGift: true }
+        ],
+        specs: [
+          '主機設備本體（依合約協議規格配置）',
+          '數控操作系統與工業控制組件',
+          '標準隨機工具箱與操作手冊'
+        ],
+        capTitle: '設備加工與技術參數摘要',
+        capHeaders: ['項目名稱', '規格說明', '備註'],
+        capabilities: [
+          ['加工規格', '依實際選配機型參數為準', '高精密穩定運行']
+        ],
+        computerSpecs: null,
+        siteNotes: '1. 需自備獨立工業電源與專用接地線。\n2. 交機安裝時請協助安排進廠搬運通道。'
+      }
+    ];
+
+    let state = {
+      activeTab: 'sheet',
+      sellerId: 'zeus',
+      dmType: 'egs3015',
+      precisionWorkArea: '600x600',
+      lineItems: [],
+      specs: [],
+      capTitle: '',
+      capHeaders: [],
+      capabilities: [],
+      computerSpecs: null,
+      consumableType: 'cutting',
+      customSavedTemplates: {},
+      mobileEditorOpen: true
+    };
+
+    function formatNum(num) {
+      return Math.round(Number(num) || 0).toLocaleString('zh-TW');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function buildLineQuoteSummary() {
+      const seller = SELLERS[state.sellerId];
+      const docType = document.getElementById('doc-type-select').value;
+      const contractDate = document.getElementById('contract-date').value;
+      const salesName = document.getElementById('sales-name').value;
+      const salesPhone = document.getElementById('sales-phone').value;
+      const buyerCompany = document.getElementById('buyer-company').value || '貴公司';
+      const buyerContact = document.getElementById('buyer-contact').value;
+      const machineName = document.getElementById('machine-name').value;
+      const machineModel = document.getElementById('machine-model').value;
+      const mainUntaxed = Number(document.getElementById('untaxed-price-input').value) || 0;
+      const addonsUntaxed = state.lineItems.reduce((sum, li) => sum + ((Number(li.price) || 0) * (Number(li.qty) || 1)), 0);
+      const untaxedTotal = mainUntaxed + addonsUntaxed;
+      const grandTotal = Number(document.getElementById('taxed-total-input').value) || Math.round(untaxedTotal * 1.05);
+      const taxAmount = grandTotal - untaxedTotal;
+
+      const delSelect = document.getElementById('delivery-days').value;
+      const deliveryDays = delSelect === 'custom'
+        ? document.getElementById('custom-delivery-text').value
+        : delSelect;
+
+      const itemsLines = state.lineItems.map((item, idx) => {
+        const sub = (Number(item.price) || 0) * (Number(item.qty) || 1);
+        return `${idx + 2}. ${item.name}（${item.spec}）：${sub === 0 ? '優惠贈送' : '$' + formatNum(sub) + ' 未稅'}`;
+      }).join('\n');
+
+      const topSpecs = state.specs.slice(0, 4).map(s => `・${s}`).join('\n');
+
+      return [
+        `【宙斯雷射 ZEUS LASER — ${docType}摘要】`,
+        `報價日期：${contractDate}`,
+        `客戶名稱：${buyerCompany}${buyerContact ? '（' + buyerContact + '）' : ''}`,
+        `--------------------------------`,
+        `■ 報價設備與明細：`,
+        `1. ${machineName}`,
+        `   型號規格：${machineModel}`,
+        `   主機未稅價：$${formatNum(mainUntaxed)}`,
+        itemsLines,
+        `--------------------------------`,
+        `■ 金額彙總（新台幣 NTD）：`,
+        `・未稅總價：$${formatNum(untaxedTotal)}`,
+        `・5% 營業稅：$${formatNum(taxAmount)}`,
+        `・含稅總價：$${formatNum(grandTotal)}`,
+        `--------------------------------`,
+        `■ 核心配置重點：`,
+        topSpecs,
+        `--------------------------------`,
+        `■ 交期與匯款資訊：`,
+        `・交貨期間：訂單成立後 ${deliveryDays}`,
+        `・開票主體：${seller.name}（統編 ${seller.taxId}）`,
+        `・匯款帳號：${seller.bank} ${seller.account}`,
+        `・接洽業務：${salesName}（${salesPhone}）`
+      ].filter(Boolean).join('\n');
+    }
+
+    function openLineShareModal() {
+      document.getElementById('line-summary-text').value = buildLineQuoteSummary();
+      openModal('line-modal');
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      const ta = document.getElementById('line-summary-text');
+      if (ta) {
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+      }
+    }
+
+    function copyLineSummary() {
+      const text = document.getElementById('line-summary-text').value;
+      copyTextFallback(text);
+      showToast('已複製 LINE 報價摘要文字！可直接貼上 LINE 聊天室。');
+    }
+
+    function sendDirectlyToLine() {
+      const text = document.getElementById('line-summary-text').value;
+      copyTextFallback(text);
+      const encoded = encodeURIComponent(text);
+      window.open(`https://line.me/R/msg/text/?${encoded}`, '_blank');
+      showToast('已複製報價摘要並開啟 LINE 傳送視窗！');
+    }
+
+    function nativeShareLine() {
+      const text = document.getElementById('line-summary-text').value;
+      if (navigator.share) {
+        navigator.share({
+          title: '宙斯雷射 ZEUS LASER 報價明細',
+          text: text
+        }).catch(() => {});
+      } else {
+        copyLineSummary();
+      }
+    }
+
+    async function svgToPngDataUrl(svgElement, widthPx, heightPx) {
+      return new Promise((resolve) => {
+        try {
+          const clone = svgElement.cloneNode(true);
+          clone.setAttribute('width', widthPx);
+          clone.setAttribute('height', heightPx);
+          const xml = new XMLSerializer().serializeToString(clone);
+          const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(svgBlob);
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = widthPx * 2;
+            canvas.height = heightPx * 2;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(2, 2);
+            ctx.drawImage(img, 0, 0, widthPx, heightPx);
+            URL.revokeObjectURL(url);
+            resolve(canvas.toDataURL('image/png'));
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve(null);
+          };
+          img.src = url;
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    // === 匯出標準 Microsoft Word 合約檔（.doc，含精準 A4 分頁與圖片） ===
+    async function downloadWordDoc() {
+      const seller = SELLERS[state.sellerId];
+      const docType = document.getElementById('doc-type-select').value;
+      const buyerCompany = (document.getElementById('buyer-company').value || '客戶').replace(/[\\/:*?"<>|]/g, '');
+      const contractDate = (document.getElementById('contract-date').value || '').replace(/\//g, '');
+
+      const sourceContainer = document.getElementById('contract-preview-container');
+      const cloneContainer = sourceContainer.cloneNode(true);
+      cloneContainer.style.transform = 'none';
+      cloneContainer.style.width = '100%';
+
+      const origSvgs = sourceContainer.querySelectorAll('svg');
+      const cloneSvgs = cloneContainer.querySelectorAll('svg');
+      for (let i = 0; i < origSvgs.length; i++) {
+        const rect = origSvgs[i].getBoundingClientRect();
+        const w = Math.max(24, Math.round(rect.width || Number(origSvgs[i].getAttribute('width')) || 180));
+        const h = Math.max(24, Math.round(rect.height || Number(origSvgs[i].getAttribute('height')) || 120));
+        const pngUrl = await svgToPngDataUrl(origSvgs[i], w, h);
+        if (pngUrl && cloneSvgs[i]) {
+          const img = document.createElement('img');
+          img.src = pngUrl;
+          img.width = w;
+          img.height = h;
+          img.style.width = w + 'px';
+          img.style.height = h + 'px';
+          cloneSvgs[i].parentNode.replaceChild(img, cloneSvgs[i]);
+        }
+      }
+
+      const sheets = cloneContainer.querySelectorAll('.a4-sheet');
+      sheets.forEach((sh, idx) => {
+        sh.style.width = '100%';
+        sh.style.minWidth = '0';
+        sh.style.maxWidth = 'none';
+        sh.style.height = 'auto';
+        sh.style.minHeight = '0';
+        sh.style.maxHeight = 'none';
+        sh.style.padding = '0';
+        sh.style.margin = '0';
+        sh.style.boxShadow = 'none';
+        if (idx < sheets.length - 1) {
+          const br = document.createElement('br');
+          br.setAttribute('clear', 'all');
+          br.style.pageBreakBefore = 'always';
+          sh.parentNode.insertBefore(br, sh.nextSibling);
+        }
+      });
+
+      const wordHtml = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office'
+              xmlns:w='urn:schemas-microsoft-com:office:word'
+              xmlns='http://www.w3.org/TR/REC-html40'>
+        <head>
+          <meta charset="utf-8" />
+          <title>${escapeHtml(seller.name)} ${escapeHtml(docType)}</title>
+          <style>
+            @page Section1 {
+              size: 210mm 297mm;
+              margin: 10mm 12mm 10mm 12mm;
+            }
+            div.Section1 { page: Section1; }
+            body { font-family: 'Microsoft JhengHei', 'Noto Sans TC', sans-serif; color: #111827; }
+            table { border-collapse: collapse; width: 100%; }
+            .contract-table th, .contract-table td { border: 1px solid #334155; padding: 4pt 5pt; font-size: 9pt; }
+            .contract-table th { background-color: #18181b; color: #ffffff; font-weight: bold; }
+            .dm-table th { background-color: #A31D24; color: #ffffff; font-weight: bold; padding: 4pt 5pt; font-size: 8.5pt; }
+            .dm-table td { border: 1px solid #cbd5e1; padding: 3.5pt 5pt; font-size: 8.5pt; }
+            .sub-header { background-color: #f1f5f9; font-weight: bold; }
+            .section-title { font-size: 10.5pt; font-weight: bold; border-left: 4pt solid #ff7300; padding-left: 6pt; margin: 8pt 0 4pt 0; }
+            .sheet-footer { border-top: 1px solid #94a3b8; font-size: 8pt; color: #475569; margin-top: 6pt; padding-top: 3pt; }
+          </style>
+        </head>
+        <body>
+          <div class="Section1">${cloneContainer.innerHTML}</div>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `宙斯雷射_${docType}_${buyerCompany}_${contractDate}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載 Word 合約書（.doc）！可用 Microsoft Word 直接開啟編輯。');
+    }
+
+    // === 修復版：零空白頁、零文字裁切 A4 PDF 一鍵下載 ===
+    async function downloadContractPdf() {
+      const btn = document.getElementById('btn-download-pdf');
+      const stage = document.getElementById('preview-stage');
+      const container = document.getElementById('contract-preview-container');
+      const docType = document.getElementById('doc-type-select').value;
+      const buyerCompany = (document.getElementById('buyer-company').value || '客戶').replace(/[\\/:*?"<>|]/g, '');
+      const contractDate = (document.getElementById('contract-date').value || '').replace(/\//g, '');
+      const filename = `宙斯雷射_${docType}_${buyerCompany}_${contractDate}.pdf`;
+
+      const prevTransform = container.style.transform;
+      const prevStageHeight = stage.style.height;
+
+      try {
+        if (btn) {
+          btn.disabled = true;
+          btn.querySelector('span').textContent = 'PDF 產生中...';
+        }
+
+        // 暫時還原 100% 原始尺寸並套用精準分頁樣式
+        container.style.transform = 'none';
+        stage.style.height = 'auto';
+        container.classList.add('pdf-export-mode');
+
+        if (typeof html2pdf !== 'undefined') {
+          const opt = {
+            margin: 0,
+            filename: filename,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: {
+              scale: 2,
+              useCORS: true,
+              logging: false,
+              scrollY: 0,
+              windowWidth: 794
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['css'], avoid: ['tr', '.avoid-break'] }
+          };
+          await html2pdf().set(opt).from(container).save();
+          showToast(`已成功下載無空白頁高清 PDF：${filename}`);
+        } else {
+          window.print();
+        }
+      } catch (err) {
+        window.print();
+      } finally {
+        container.classList.remove('pdf-export-mode');
+        container.style.transform = prevTransform;
+        stage.style.height = prevStageHeight;
+        fitPreviewScale();
+        if (btn) {
+          btn.disabled = false;
+          btn.querySelector('span').textContent = '下載 A4 合約書 PDF';
+        }
+      }
+    }
+
+    function triggerNativePrint() {
+      const stage = document.getElementById('preview-stage');
+      const container = document.getElementById('contract-preview-container');
+      container.style.transform = 'none';
+      stage.style.height = 'auto';
+      setTimeout(() => {
+        window.print();
+        setTimeout(fitPreviewScale, 300);
+      }, 60);
+    }
+
+    function toggleMobileEditor() {
+      const editor = document.getElementById('editor-pane');
+      const btn = document.getElementById('mobile-collapse-btn');
+      state.mobileEditorOpen = !state.mobileEditorOpen;
+      if (state.mobileEditorOpen) {
+        editor.classList.remove('hidden');
+        btn.textContent = '收合填單區 ▲';
+      } else {
+        editor.classList.add('hidden');
+        btn.textContent = '展開填單區 ▼';
+      }
+      fitPreviewScale();
+    }
+
+    function fitPreviewScale() {
+      const pane = document.getElementById('preview-pane');
+      const stage = document.getElementById('preview-stage');
+      const container = document.getElementById('contract-preview-container');
+      if (!pane || !stage || !container) return;
+
+      const sheets = container.querySelectorAll('.a4-sheet');
+      if (!sheets.length) return;
+
+      const availableWidth = pane.clientWidth - 28;
+      const targetWidthPx = 794;
+      const scale = availableWidth < targetWidthPx ? Math.max(0.42, availableWidth / targetWidthPx) : 1;
+
+      if (scale < 1) {
+        container.style.transform = `scale(${scale})`;
+        container.style.transformOrigin = 'top center';
+        const rawHeight = container.scrollHeight;
+        stage.style.height = `${Math.ceil(rawHeight * scale)}px`;
+      } else {
+        container.style.transform = 'none';
+        stage.style.height = 'auto';
+      }
+    }
+
+    function switchCategoryTab(tabKey) {
+      state.activeTab = tabKey;
+
+      document.querySelectorAll('.equip-tab-btn').forEach(btn => {
+        const key = btn.getAttribute('data-tab');
+        if (key === tabKey) {
+          if (key === 'precision') {
+            btn.className = 'equip-tab-btn px-3 py-2 rounded-t-xl text-xs font-black whitespace-nowrap transition flex items-center gap-1.5 border-t-2 border-x border-teal-500 bg-white text-teal-950 shadow-sm';
+          } else {
+            btn.className = 'equip-tab-btn px-3 py-2 rounded-t-xl text-xs font-black whitespace-nowrap transition flex items-center gap-1.5 border-t-2 border-x border-orange-500 bg-white text-slate-900 shadow-sm';
+          }
+        } else {
+          btn.className = 'equip-tab-btn px-3 py-2 rounded-t-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 border-t-2 border-x border-transparent bg-slate-700/70 text-slate-200 hover:bg-slate-700 hover:text-white';
+        }
+      });
+
+      const panelCat = document.getElementById('panel-category-equipment');
+      const panelPrec = document.getElementById('panel-precision-equipment');
+      const markerBar = document.getElementById('marker-addons-bar');
+      const brakeBar = document.getElementById('brake-quick-bar');
+
+      if (tabKey === 'precision') {
+        panelCat.classList.add('hidden');
+        panelPrec.classList.remove('hidden');
+        state.dmType = 'precision';
+        loadPrecisionModeDefaults();
+        return;
+      }
+
+      panelPrec.classList.add('hidden');
+      panelCat.classList.remove('hidden');
+      markerBar.classList.toggle('hidden', tabKey !== 'marker');
+      brakeBar.classList.toggle('hidden', tabKey !== 'brake');
+
+      const meta = TAB_META[tabKey] || { title: '選擇設備機型' };
+      document.getElementById('cat-panel-title').innerHTML = `
+        <span class="w-6 h-6 rounded-full bg-orange-500 text-white text-xs font-black flex items-center justify-center shadow-sm">2</span>
+        <span>${escapeHtml(meta.title)}</span>
+      `;
+
+      let list = EQUIPMENT_DB.filter(item => item.category === tabKey);
+      if (tabKey === 'brake') {
+        const savedList = Object.values(state.customSavedTemplates);
+        list = [...list, ...savedList];
+      }
+
+      const machineSelect = document.getElementById('machine-select');
+      machineSelect.innerHTML = list.map(m => `<option value="${m.id}">${escapeHtml(m.label)}</option>`).join('');
+      applySelectedMachine();
+    }
+
+    function quickAddAddon(name, spec, price) {
+      state.lineItems.push({ name, spec, qty: 1, price, isGift: false });
+      syncTaxedFromUntaxed();
+      renderLineItemsEditor();
+      renderAll();
+      showToast(`已加入「${name}」`);
+    }
+
+    function setBrakeSpec(modelCode, kN, tableLen, columnDist, untaxedPrice) {
+      document.getElementById('machine-name').value = 'WE67K 系列電液同步數控折床';
+      document.getElementById('machine-model').value = `${modelCode}（DELEM DA53T / ESVP 伺服節能）`;
+      state.specs[0] = `公稱壓力：${kN}kN ｜ 工作台長：${tableLen}mm ｜ 立柱間距：${columnDist}mm ｜ 喉口深度：400mm`;
+      if (state.lineItems[0]) {
+        state.lineItems[0].spec = `全長 ${tableLen}mm 標準模組`;
+      }
+      document.getElementById('untaxed-price-input').value = untaxedPrice;
+      syncTaxedFromUntaxed();
+      renderLineItemsEditor();
+      renderSpecEditor();
+      renderAll();
+    }
+
+    function loadPrecisionModeDefaults() {
+      state.precisionWorkArea = '600x600';
+      state.dmType = 'precision';
+      document.getElementById('prec-dim-d').value = 132;
+      document.getElementById('prec-dim-w').value = 152;
+      document.getElementById('prec-dim-h').value = 180;
+      document.getElementById('prec-bed-type').value = '高剛性精密大理石檯面';
+      document.getElementById('prec-laser-source').value = '銳科 Raycus 3000W 光纖雷射器';
+      document.getElementById('prec-head').value = '黑金剛 / 擎天（BOCI / QT）高精密微切割頭';
+      document.getElementById('prec-cnc').value = '柏楚 / 擎天（CypCut / QTCut）Windows 10 系統';
+
+      highlightPrecisionAreaBtn('600x600');
+
+      state.lineItems = [
+        { name: '雙溫雙控工業恆溫水冷機組', spec: '與雷射器功率完整匹配', qty: 1, price: 0, isGift: true },
+        { name: '工業控制電腦與操作軟體系統', spec: 'Windows 10 ＋ 柏楚 / 擎天系統', qty: 1, price: 0, isGift: true },
+        { name: '整機保固服務（除消耗品外配件直接更新）', spec: '一年', qty: 1, price: 0, isGift: true }
+      ];
+      state.computerSpecs = null;
+      state.consumableType = 'cutting';
+
+      document.getElementById('untaxed-price-input').value = 1142857;
+      document.getElementById('taxed-total-input').value = 1200000;
+      document.getElementById('payment-plan').value = '40-50-10';
+      onPaymentPlanChange(false);
+
+      const delSelect = document.getElementById('delivery-days');
+      delSelect.value = '45 個工作天';
+      document.getElementById('custom-delivery-wrap').classList.add('hidden');
+
+      renderLineItemsEditor();
+      updatePrecisionSpecsFromUI(1200000);
+    }
+
+    function highlightPrecisionAreaBtn(areaKey) {
+      ['600x600', '600x800', '1250x1250'].forEach(k => {
+        const btn = document.getElementById(
+          k === '600x600' ? 'prec-area-600' : (k === '600x800' ? 'prec-area-800' : 'prec-area-1250')
+        );
+        if (!btn) return;
+        if (k === areaKey) {
+          btn.className = 'p-2 rounded-lg border-2 border-teal-600 bg-teal-50/70 text-center transition';
+        } else {
+          btn.className = 'p-2 rounded-lg border border-slate-300 bg-white/80 hover:bg-white text-center transition';
+        }
+      });
+    }
+
+    function selectPrecisionWorkArea(areaKey) {
+      state.precisionWorkArea = areaKey;
+      const info = PRECISION_WORK_AREAS[areaKey];
+      if (info) {
+        document.getElementById('prec-dim-d').value = info.d;
+        document.getElementById('prec-dim-w').value = info.w;
+        document.getElementById('prec-dim-h').value = info.h;
+      }
+      highlightPrecisionAreaBtn(areaKey);
+      updatePrecisionSpecsFromUI();
+    }
+
+    function updatePrecisionSpecsFromUI(explicitTaxedTotal) {
+      const areaInfo = PRECISION_WORK_AREAS[state.precisionWorkArea] || PRECISION_WORK_AREAS['600x600'];
+      const dimD = Number(document.getElementById('prec-dim-d').value) || 132;
+      const dimW = Number(document.getElementById('prec-dim-w').value) || 152;
+      const dimH = Number(document.getElementById('prec-dim-h').value) || 180;
+      const dimText = `深 ${dimD} cm × 寬 ${dimW} cm × 高 ${dimH} cm（${dimD * 10} × ${dimW * 10} × ${dimH * 10} mm）`;
+
+      const bedType = document.getElementById('prec-bed-type').value;
+      const laserSource = document.getElementById('prec-laser-source').value;
+      const headBrand = document.getElementById('prec-head').value;
+      const cncSys = document.getElementById('prec-cnc').value;
+
+      document.getElementById('machine-name').value = `桌面型精密光纖雷射切割機（${bedType}）`;
+      document.getElementById('machine-model').value = `加工幅面 ${areaInfo.label} ｜ ${laserSource.replace(' 光纖雷射器', '')}`;
+
+      state.specs = [
+        `機台床身結構：${bedType}（高剛性抗震、長期運行零變形）`,
+        `機台外形尺寸：${dimText}`,
+        `有效加工幅面：${areaInfo.label}（微米級切割公差 ±0.02 mm）`,
+        `X、Y 軸傳動系統：清能德創驅動器 ＋ X、Y 軸高速直線電機（運行速度 1m/s、最大加速度 1G）`,
+        `Z 軸傳動系統：雷賽（Leadshine）剎車伺服電機（200W＋行星減速機）＋ 台灣 TBI 精密滾珠螺桿`,
+        `直線導軌系統：台灣上銀 HIWIN 方形精密直線導軌`,
+        `光纖雷射光源：${laserSource}`,
+        `精密雷射切割頭：${headBrand}`,
+        `CNC 數控操作系統：${cncSys}`,
+        `電氣控制與冷水機：法國施耐德 Schneider ／ 正泰電氣元件 ＋ 雙溫雙控恆溫冷水機組`
+      ];
+
+      state.capTitle = `桌面型精密光纖雷射切割機（${areaInfo.label}）核心技術參數摘要`;
+      state.capHeaders = ['技術參數項目', '規格指標數值', '支持格式與精度', '機台尺寸與電氣規範'];
+      state.capabilities = [
+        ['加工幅面 / 床身', areaInfo.label, bedType, dimText],
+        ['運動速度 / 精度', '最大速度 1m/s（1G 加速度）', '微米級切割公差 ±0.02mm', 'DXF / CAD / DWG / PLT / AI'],
+        ['總功率 / 工作電源', '總功率 < 6KW（紅光定位＋CNC調高）', '工作環境 0–45°C / 濕度 5%–95%', '三相 380V / 50Hz / 60A（可選升壓器）']
+      ];
+
+      document.getElementById('site-notes').value =
+        `1. 需自備 三相 380V / 60A 獨立電源（總功率 < 6KW，需確實連接專用接地線；若廠內為 220V 需加配升壓變壓器）。\n` +
+        `2. 需自備切割輔助氣體（高純度氮氣 N₂、氧氣 O₂ 或無水無油潔淨壓縮空氣）。\n` +
+        `3. 機台外形尺寸為 ${dimText}，請預留進廠搬運通道及周邊維護散熱空間。`;
+
+      renderSpecEditor();
+      renderCapEditor();
+      renderAll(explicitTaxedTotal);
+    }
+
+    function selectSeller(sellerId) {
+      state.sellerId = sellerId;
+      const btnZeus = document.getElementById('btn-seller-zeus');
+      const btnXiangyu = document.getElementById('btn-seller-xiangyu');
+      const addrSelect = document.getElementById('seller-address-select');
+
+      if (sellerId === 'zeus') {
+        btnZeus.className = 'p-2.5 rounded-xl border-2 border-orange-500 bg-orange-50 text-left transition';
+        btnXiangyu.className = 'p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-left transition';
+        addrSelect.value = '彰化縣鹿港鎮鹿東路二段520號';
+      } else {
+        btnXiangyu.className = 'p-2.5 rounded-xl border-2 border-orange-500 bg-orange-50 text-left transition';
+        btnZeus.className = 'p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-left transition';
+        addrSelect.value = '彰化縣鹿港鎮海埔里鹿草路2段196巷1號1樓';
+      }
+      renderAll();
+    }
+
+    function onSalesPresetChange() {
+      const key = document.getElementById('sales-preset').value;
+      const preset = SALES_PRESETS[key];
+      if (preset && key !== 'custom') {
+        document.getElementById('sales-name').value = preset.name;
+        document.getElementById('sales-phone').value = preset.phone;
+      }
+      renderAll();
+    }
+
+    function applySelectedMachine() {
+      const id = document.getElementById('machine-select').value;
+      const item = EQUIPMENT_DB.find(m => m.id === id) || state.customSavedTemplates[id];
+      if (!item) return;
+
+      document.getElementById('machine-name').value = item.name;
+      document.getElementById('machine-model').value = item.model;
+      state.dmType = item.dmType || 'vf30';
+
+      state.lineItems = (item.lineItems || []).map(li => ({ ...li }));
+      state.specs = [...(item.specs || [])];
+      state.capTitle = item.capTitle || `${item.model} 加工能力與技術參數`;
+      state.capHeaders = [...(item.capHeaders || ['項目', '規格', '備註'])];
+      state.capabilities = (item.capabilities || []).map(row => [...row]);
+      state.computerSpecs = item.computerSpecs ? JSON.parse(JSON.stringify(item.computerSpecs)) : null;
+      state.consumableType = item.consumableType || 'none';
+
+      document.getElementById('site-notes').value = item.siteNotes || '';
+
+      const untaxedInput = document.getElementById('untaxed-price-input');
+      untaxedInput.value = item.price;
+      syncTaxedFromUntaxed();
+
+      if (item.paymentPlan) {
+        document.getElementById('payment-plan').value = item.paymentPlan;
+        onPaymentPlanChange(false);
+      }
+      if (item.delivery) {
+        const delSelect = document.getElementById('delivery-days');
+        const hasOpt = Array.from(delSelect.options).some(o => o.value === item.delivery);
+        if (hasOpt) {
+          delSelect.value = item.delivery;
+          document.getElementById('custom-delivery-wrap').classList.add('hidden');
+        } else {
+          delSelect.value = 'custom';
+          document.getElementById('custom-delivery-text').value = item.delivery;
+          document.getElementById('custom-delivery-wrap').classList.remove('hidden');
+        }
+      }
+
+      renderLineItemsEditor();
+      renderSpecEditor();
+      renderCapEditor();
+      renderAll();
+    }
+
+    function syncTaxedFromUntaxed() {
+      const mainUntaxed = Number(document.getElementById('untaxed-price-input').value) || 0;
+      const addonsUntaxed = state.lineItems.reduce((sum, li) => sum + ((Number(li.price) || 0) * (Number(li.qty) || 1)), 0);
+      const totalUntaxed = mainUntaxed + addonsUntaxed;
+      const totalTaxed = Math.round(totalUntaxed * 1.05);
+      document.getElementById('taxed-total-input').value = totalTaxed;
+    }
+
+    function onUntaxedPriceChange() {
+      syncTaxedFromUntaxed();
+      renderAll();
+    }
+
+    function onTaxedTotalChange() {
+      const targetGrandTotal = Number(document.getElementById('taxed-total-input').value) || 0;
+      const addonsUntaxed = state.lineItems.reduce((sum, li) => sum + ((Number(li.price) || 0) * (Number(li.qty) || 1)), 0);
+      const targetTotalUntaxed = Math.round(targetGrandTotal / 1.05);
+      const mainUntaxed = Math.max(0, targetTotalUntaxed - addonsUntaxed);
+      document.getElementById('untaxed-price-input').value = mainUntaxed;
+      renderAll(targetGrandTotal);
+    }
+
+    function addLineItem(isGift) {
+      state.lineItems.push({
+        name: isGift ? '優惠贈送配件' : '選配加購項目',
+        spec: isGift ? '優惠贈送' : '1 式',
+        qty: 1,
+        price: 0,
+        isGift: isGift
+      });
+      syncTaxedFromUntaxed();
+      renderLineItemsEditor();
+      renderAll();
+    }
+
+    function removeLineItem(idx) {
+      state.lineItems.splice(idx, 1);
+      syncTaxedFromUntaxed();
+      renderLineItemsEditor();
+      renderAll();
+    }
+
+    function updateLineItem(idx, field, val) {
+      if (field === 'price' || field === 'qty') {
+        state.lineItems[idx][field] = Number(val) || 0;
+        syncTaxedFromUntaxed();
+      } else {
+        state.lineItems[idx][field] = val;
+      }
+      renderAll();
+    }
+
+    function renderLineItemsEditor() {
+      const container = document.getElementById('line-items-editor');
+      if (state.lineItems.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400">目前無額外贈品或加購列，可點擊上方按鈕新增。</p>`;
+        return;
+      }
+      container.innerHTML = state.lineItems.map((item, i) => `
+        <div class="bg-white p-2 rounded-lg border border-slate-300 grid grid-cols-12 gap-1.5 items-center">
+          <input type="text" value="${escapeHtml(item.name)}" placeholder="品名" oninput="updateLineItem(${i}, 'name', this.value)" class="col-span-5 rounded border border-slate-200 px-2 py-1 text-xs font-medium" />
+          <input type="text" value="${escapeHtml(item.spec)}" placeholder="規格" oninput="updateLineItem(${i}, 'spec', this.value)" class="col-span-4 rounded border border-slate-200 px-2 py-1 text-xs" />
+          <input type="number" value="${item.price}" placeholder="未稅單價" oninput="updateLineItem(${i}, 'price', this.value)" class="col-span-2 rounded border border-slate-200 px-1.5 py-1 text-xs text-right font-bold ${item.price === 0 ? 'text-emerald-700' : 'text-slate-900'}" />
+          <button type="button" onclick="removeLineItem(${i})" class="col-span-1 text-red-500 hover:text-red-700 font-bold text-center text-sm">×</button>
+        </div>
+      `).join('');
+    }
+
+    function onPaymentPlanChange(doRender = true) {
+      const val = document.getElementById('payment-plan').value;
+      const wrap = document.getElementById('custom-payment-wrap');
+      if (val === 'custom') wrap.classList.remove('hidden');
+      else wrap.classList.add('hidden');
+      if (doRender) renderAll();
+    }
+
+    function onDeliveryChange() {
+      const val = document.getElementById('delivery-days').value;
+      const wrap = document.getElementById('custom-delivery-wrap');
+      if (val === 'custom') wrap.classList.remove('hidden');
+      else wrap.classList.add('hidden');
+      renderAll();
+    }
+
+    function fillCustomerDemo(who) {
+      if (who === 'junze') {
+        document.getElementById('buyer-company').value = '俊澤精密機械有限公司';
+        document.getElementById('buyer-taxid').value = '42888220';
+        document.getElementById('buyer-contact').value = '李榮達';
+        document.getElementById('buyer-mobile').value = '';
+        document.getElementById('buyer-tel').value = '03-4287778';
+        document.getElementById('buyer-fax').value = '';
+        document.getElementById('buyer-address').value = '桃園市平鎮區東龍街1150號';
+      } else if (who === 'dongyang') {
+        document.getElementById('buyer-company').value = '東陽金屬工程有限公司';
+        document.getElementById('buyer-taxid').value = '90541273';
+        document.getElementById('buyer-contact').value = '郭東陽 先生';
+        document.getElementById('buyer-mobile').value = '0939-154578';
+        document.getElementById('buyer-tel').value = '03-9773257';
+        document.getElementById('buyer-fax').value = '03-9775326';
+        document.getElementById('buyer-address').value = '宜蘭縣頭城鎮新建里新興路195-30號';
+      } else if (who === 'yihe') {
+        document.getElementById('buyer-company').value = '易禾精密';
+        document.getElementById('buyer-taxid').value = '90113954';
+        document.getElementById('buyer-contact').value = '蔡谷政 先生';
+        document.getElementById('buyer-mobile').value = '0912-840-385';
+        document.getElementById('buyer-tel').value = '02-8688-8968';
+        document.getElementById('buyer-fax').value = '02-8688-8983';
+        document.getElementById('buyer-address').value = '新北市樹林區三龍街94巷13號';
+      }
+      renderAll();
+    }
+
+    function clearCustomer() {
+      ['buyer-company', 'buyer-taxid', 'buyer-contact', 'buyer-mobile', 'buyer-tel', 'buyer-fax', 'buyer-address']
+        .forEach(id => { document.getElementById(id).value = ''; });
+      renderAll();
+    }
+
+    function resetStampAdjust() {
+      document.getElementById('stamp-visible').checked = true;
+      document.getElementById('stamp-offset-x').value = 0;
+      document.getElementById('stamp-offset-y').value = 0;
+      document.getElementById('stamp-rotate').value = -1;
+      renderAll();
+    }
+
+    function addSpecRow() {
+      state.specs.push('新增標準配置規格項目');
+      renderSpecEditor();
+      renderAll();
+    }
+    function removeSpecRow(idx) {
+      state.specs.splice(idx, 1);
+      renderSpecEditor();
+      renderAll();
+    }
+    function updateSpecRow(idx, val) {
+      state.specs[idx] = val;
+      renderAll();
+    }
+    function renderSpecEditor() {
+      const container = document.getElementById('spec-rows-editor');
+      container.innerHTML = state.specs.map((text, i) => `
+        <div class="flex items-center gap-1">
+          <span class="text-[11px] font-bold text-slate-400 w-4">${i + 1}.</span>
+          <input type="text" value="${escapeHtml(text)}" oninput="updateSpecRow(${i}, this.value)" class="flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs" />
+          <button type="button" onclick="removeSpecRow(${i})" class="text-red-500 font-bold px-1">×</button>
+        </div>
+      `).join('');
+    }
+
+    function addCapRow() {
+      const cols = state.capHeaders.length || 3;
+      state.capabilities.push(Array(cols).fill('—'));
+      renderCapEditor();
+      renderAll();
+    }
+    function removeCapRow(idx) {
+      state.capabilities.splice(idx, 1);
+      renderCapEditor();
+      renderAll();
+    }
+    function updateCapCell(rIdx, cIdx, val) {
+      state.capabilities[rIdx][cIdx] = val;
+      renderAll();
+    }
+    function renderCapEditor() {
+      const container = document.getElementById('cap-rows-editor');
+      container.innerHTML = state.capabilities.map((row, rIdx) => `
+        <div class="bg-white p-1.5 rounded border border-slate-300 flex items-center gap-1">
+          <div class="flex-1 grid grid-cols-2 sm:grid-cols-${Math.min(4, row.length)} gap-1">
+            ${row.map((cell, cIdx) => `
+              <input type="text" value="${escapeHtml(cell)}" oninput="updateCapCell(${rIdx}, ${cIdx}, this.value)" class="rounded border border-slate-200 px-1.5 py-0.5 text-xs" />
+            `).join('')}
+          </div>
+          <button type="button" onclick="removeCapRow(${rIdx})" class="text-red-500 font-bold px-1">×</button>
+        </div>
+      `).join('');
+    }
+
+    function saveCurrentAsCustomTemplate() {
+      const model = document.getElementById('machine-model').value.trim() || '自訂機型';
+      const name = document.getElementById('machine-name').value.trim() || '設備';
+      const id = 'saved_' + Date.now();
+      const tpl = {
+        id,
+        category: 'brake',
+        dmType: state.dmType,
+        label: `[已存自訂] ${model} — ${name}`,
+        name,
+        model,
+        price: Number(document.getElementById('untaxed-price-input').value) || 0,
+        paymentPlan: document.getElementById('payment-plan').value,
+        delivery: document.getElementById('delivery-days').value === 'custom'
+          ? document.getElementById('custom-delivery-text').value
+          : document.getElementById('delivery-days').value,
+        consumableType: state.consumableType,
+        lineItems: state.lineItems.map(li => ({ ...li })),
+        specs: [...state.specs],
+        capTitle: state.capTitle,
+        capHeaders: [...state.capHeaders],
+        capabilities: state.capabilities.map(r => [...r]),
+        computerSpecs: state.computerSpecs,
+        siteNotes: document.getElementById('site-notes').value
+      };
+      state.customSavedTemplates[id] = tpl;
+      try {
+        localStorage.setItem('zeus_xiangyu_custom_templates_v10', JSON.stringify(state.customSavedTemplates));
+      } catch (e) {}
+      showToast(`已儲存「${model}」至第 7 頁籤（數控折床／自訂設備）！`);
+    }
+
+    function loadSavedTemplates() {
+      try {
+        const raw = localStorage.getItem('zeus_xiangyu_custom_templates_v10');
+        if (raw) state.customSavedTemplates = JSON.parse(raw) || {};
+      } catch (e) {}
+    }
+
+    function getZeusLogoSvg(size = 42, color = '#000000') {
+      return `
+        <svg width="${size}" height="${Math.round(size * 1.25)}" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+          <path d="M60 4 L47 32 L55 27 L55 110 C38 96 24 91 12 91 C10 70 15 46 27 25 C11 41 3 66 5 98 C27 101 46 115 60 146 C74 115 93 101 115 98 C117 66 109 41 93 25 C105 46 110 70 108 91 C96 91 82 96 65 110 L65 27 L73 32 Z" fill="${color}"/>
+          <path d="M27 25 L16 56 L26 63 L24 47 Z" fill="${color}"/>
+          <path d="M93 25 L104 56 L94 63 L96 47 Z" fill="${color}"/>
+        </svg>
+      `;
+    }
+
+    function renderRealisticOfficialStampSvg(seller) {
+      const uid = seller.id;
+      const offsetX = Number(document.getElementById('stamp-offset-x')?.value) || 0;
+      const offsetY = Number(document.getElementById('stamp-offset-y')?.value) || 0;
+      const rotateDeg = Number(document.getElementById('stamp-rotate')?.value) ?? -1;
+
+      const middleContentHtml = seller.id === 'zeus'
+        ? `
+          <text x="190" y="96" text-anchor="middle" font-size="16" font-weight="700" fill="#174591" letter-spacing="2.5" class="stamp-kai-font">統一發票專用章</text>
+          <text x="190" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#174591" letter-spacing="2.5" class="stamp-kai-font">統一編號</text>
+          <g transform="translate(56, 144)" fill="none" stroke="#174591" stroke-width="1.6">
+            <circle cx="0" cy="-7" r="4.2"/>
+            <circle cx="6.7" cy="-2.2" r="4.2"/>
+            <circle cx="4.1" cy="5.7" r="4.2"/>
+            <circle cx="-4.1" cy="5.7" r="4.2"/>
+            <circle cx="-6.7" cy="-2.2" r="4.2"/>
+            <circle cx="0" cy="0" r="2.2" fill="#174591"/>
+          </g>
+          <text x="190" y="152" text-anchor="middle" font-size="35" font-weight="800" fill="#174591" letter-spacing="4" style="font-family: 'Noto Sans TC', 'Arial', sans-serif;">96820202</text>
+          <g transform="translate(324, 144)" fill="none" stroke="#174591" stroke-width="1.6">
+            <circle cx="0" cy="-7" r="4.2"/>
+            <circle cx="6.7" cy="-2.2" r="4.2"/>
+            <circle cx="4.1" cy="5.7" r="4.2"/>
+            <circle cx="-4.1" cy="5.7" r="4.2"/>
+            <circle cx="-6.7" cy="-2.2" r="4.2"/>
+            <circle cx="0" cy="0" r="2.2" fill="#174591"/>
+          </g>
+          <text x="190" y="174" text-anchor="middle" font-size="15" font-weight="700" fill="#174591" letter-spacing="2" class="stamp-kai-font">負責人：林逸傑</text>
+          <text x="190" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="#174591" letter-spacing="2.5" class="stamp-kai-font">嘉義縣大林鎮</text>
+        `
+        : `
+          <text x="190" y="100" text-anchor="middle" font-size="16.5" font-weight="700" fill="#174591" letter-spacing="2.5" class="stamp-kai-font">統一發票專用章</text>
+          <text x="190" y="122" text-anchor="middle" font-size="14.5" font-weight="700" fill="#174591" letter-spacing="2.5" class="stamp-kai-font">統一編號</text>
+          <g transform="translate(56, 152)" fill="none" stroke="#174591" stroke-width="1.6">
+            <circle cx="0" cy="-7" r="4.2"/>
+            <circle cx="6.7" cy="-2.2" r="4.2"/>
+            <circle cx="4.1" cy="5.7" r="4.2"/>
+            <circle cx="-4.1" cy="5.7" r="4.2"/>
+            <circle cx="-6.7" cy="-2.2" r="4.2"/>
+            <circle cx="0" cy="0" r="2.2" fill="#174591"/>
+          </g>
+          <text x="190" y="161" text-anchor="middle" font-size="36" font-weight="800" fill="#174591" letter-spacing="4" style="font-family: 'Noto Sans TC', 'Arial', sans-serif;">90499280</text>
+          <g transform="translate(324, 152)" fill="none" stroke="#174591" stroke-width="1.6">
+            <circle cx="0" cy="-7" r="4.2"/>
+            <circle cx="6.7" cy="-2.2" r="4.2"/>
+            <circle cx="4.1" cy="5.7" r="4.2"/>
+            <circle cx="-4.1" cy="5.7" r="4.2"/>
+            <circle cx="-6.7" cy="-2.2" r="4.2"/>
+            <circle cx="0" cy="0" r="2.2" fill="#174591"/>
+          </g>
+          <text x="190" y="187" text-anchor="middle" font-size="15.5" font-weight="700" fill="#174591" letter-spacing="3" class="stamp-kai-font">彰化縣鹿港鎮</text>
+        `;
+
+      return `
+        <div class="realistic-stamp-wrap" style="transform: translate(${offsetX}px, ${offsetY}px) rotate(${rotateDeg}deg);">
+          <svg width="218" height="142" viewBox="0 0 380 248" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <path id="top-arc-${uid}" d="M 48,68 Q 190,18 332,68" fill="none"/>
+              <path id="bot-arc-${uid}" d="M 44,191 Q 190,228 336,191" fill="none"/>
+            </defs>
+            <g opacity="0.96">
+              <ellipse cx="190" cy="124" rx="178" ry="114" fill="none" stroke="#174591" stroke-width="4.2"/>
+              <ellipse cx="190" cy="124" rx="169" ry="105" fill="none" stroke="#174591" stroke-width="1.5"/>
+              <path d="M 46 76 Q 190 42 334 76" fill="none" stroke="#174591" stroke-width="1.4"/>
+              <path d="M 46 172 Q 190 205 334 172" fill="none" stroke="#174591" stroke-width="1.4"/>
+              <text font-size="22" font-weight="800" fill="#174591" letter-spacing="3.5" class="stamp-kai-font" dominant-baseline="central">
+                <textPath href="#top-arc-${uid}" startOffset="50%" text-anchor="middle">${escapeHtml(seller.name)}</textPath>
+              </text>
+              ${middleContentHtml}
+              <text font-size="14.5" font-weight="700" fill="#174591" letter-spacing="1.2" class="stamp-kai-font" dominant-baseline="central">
+                <textPath href="#bot-arc-${uid}" startOffset="50%" text-anchor="middle">${escapeHtml(seller.stampBottomArc)}</textPath>
+              </text>
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderMastheadHtml(seller, sellerAddress, docType, contractDate, salesName, salesPhone, pageLabel) {
+      const billingTitle = seller.id === 'zeus'
+        ? '宙斯雷射有限公司'
+        : `宙斯雷射（開票主體：${seller.name}）`;
+
+      return `
+        <div style="border-bottom: 2.5px solid #18181b; padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            ${getZeusLogoSvg(38, '#000000')}
+            <div>
+              <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; line-height: 1.3;">
+                <span style="font-size: 15pt; font-weight: 900; color: #000000; letter-spacing: 1px;">宙斯雷射 ZEUS LASER</span>
+                <span style="font-size: 8.8pt; font-weight: 800; color: #c2410c; letter-spacing: 0.5px;">${escapeHtml(billingTitle)}</span>
+              </div>
+              <div style="font-size: 8pt; color: #334155; margin-top: 2px; line-height: 1.4;">
+                開票統編：<strong>${seller.taxId}</strong> ｜ 地址：${escapeHtml(sellerAddress)}<br/>
+                TEL：${seller.tel} ｜ FAX：${seller.fax} ｜ 接洽業務：${escapeHtml(salesName)}（${escapeHtml(salesPhone)}）
+              </div>
+            </div>
+          </div>
+          <div style="text-align: right; border-left: 1.5px solid #cbd5e1; padding-left: 12px; flex-shrink: 0;">
+            <div style="font-size: 16pt; font-weight: 900; color: #000000; letter-spacing: 2px; line-height: 1.2;">${escapeHtml(docType)}</div>
+            <div style="font-size: 8.2pt; color: #334155; margin-top: 2px; line-height: 1.35;">
+              日期：<strong>${escapeHtml(contractDate)}</strong><br/>
+              頁次：${escapeHtml(pageLabel)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDmMachineIllustration(dmType) {
+      if (dmType === 'vf6012g' || dmType === 'vf60g') {
+        const isOrange = dmType === 'vf60g';
+        const mainColor = isOrange ? '#ea580c' : '#1e293b';
+        const subColor = isOrange ? '#1e293b' : '#cbd5e1';
+        return `
+          <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="135" width="328" height="10" rx="2" fill="#334155"/>
+            <rect x="14" y="102" width="210" height="33" rx="2" fill="#475569"/>
+            <rect x="20" y="96" width="195" height="6" fill="#94a3b8"/>
+            <circle cx="45" cy="91" r="6" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="95" cy="91" r="6" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="145" cy="91" r="6" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+            <rect x="18" y="81" width="225" height="8" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+            <rect x="210" y="34" width="66" height="101" rx="3" fill="${mainColor}" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="220" y="46" width="24" height="30" rx="2" fill="#0f172a"/>
+            <rect x="223" y="49" width="18" height="24" fill="#0284c7"/>
+            <rect x="196" y="66" width="14" height="36" rx="2" fill="#18181b"/>
+            <rect x="248" y="66" width="14" height="36" rx="2" fill="#18181b"/>
+            <rect x="176" y="62" width="22" height="18" rx="2" fill="#0f172a"/>
+            <rect x="179" y="65" width="16" height="12" fill="#38bdf8"/>
+            <rect x="276" y="96" width="52" height="39" rx="2" fill="${subColor}" stroke="#334155" stroke-width="1.2"/>
+            <text x="170" y="20" text-anchor="middle" font-size="9" font-weight="bold" fill="#A31D24">${isOrange ? 'VF-60G 高速光纖雷射切管機' : 'VF-6012G 半自動上料光纖雷射切管機'}</text>
+          </svg>
+        `;
+      }
+      if (dmType === 'egs3015' || dmType === 'vf30' || dmType === 'vf60') {
+        const titleLabel = dmType === 'egs3015'
+          ? 'EG-S3015-3000W 單工作台光纖雷射切割機'
+          : (dmType === 'vf60' ? 'VF-60 大幅面單平台光纖雷射切割機' : 'VF-30 高剛性單平台光纖雷射切割機');
+        return `
+          <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="22,112 225,138 318,95 115,72" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+            <polygon points="22,112 225,138 225,152 22,126" fill="#0f172a"/>
+            <polygon points="225,138 318,95 318,108 225,152" fill="#334155"/>
+            <polygon points="35,121 210,143 210,149 35,127" fill="#ea580c"/>
+            <polygon points="36,108 218,131 302,92 120,71" fill="#475569"/>
+            <polygon points="105,62 248,80 264,72 121,54" fill="#f97316" stroke="#9a3412" stroke-width="1.2"/>
+            <polygon points="105,62 248,80 248,96 105,78" fill="#ea580c"/>
+            <rect x="165" y="64" width="16" height="32" rx="2" fill="#18181b"/>
+            <polygon points="169,96 177,96 173,106" fill="#facc15"/>
+            <rect x="228" y="84" width="24" height="58" rx="2" fill="#18181b" stroke="#ea580c" stroke-width="1.5"/>
+            <rect x="231" y="88" width="18" height="14" fill="#0284c7"/>
+            <text x="170" y="22" text-anchor="middle" font-size="9" font-weight="bold" fill="#A31D24">${titleLabel}</text>
+          </svg>
+        `;
+      }
+      if (dmType === 'vf30h') {
+        return `
+          <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
+            <rect x="26" y="34" width="215" height="96" rx="4" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+            <rect x="26" y="34" width="38" height="96" fill="#0f172a"/>
+            <rect x="78" y="54" width="52" height="28" rx="2" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+            <rect x="148" y="54" width="52" height="28" rx="2" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+            <rect x="92" y="46" width="30" height="56" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="96" y="50" width="22" height="24" fill="#0284c7"/>
+            <rect x="241" y="86" width="84" height="36" rx="2" fill="#1e3a8a" stroke="#0f172a" stroke-width="1.4"/>
+            <line x1="241" y1="98" x2="325" y2="98" stroke="#93c5fd" stroke-width="1.5"/>
+            <text x="170" y="20" text-anchor="middle" font-size="9" font-weight="bold" fill="#A31D24">VF-30H / 40H / 60H 全包圍雙交換台切割機</text>
+          </svg>
+        `;
+      }
+      if (dmType === 'vf12025') {
+        return `
+          <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="14,116 218,144 328,74 124,52" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+            <polygon points="14,116 218,144 218,154 14,126" fill="#1e3a8a"/>
+            <polygon points="218,144 328,74 328,83 218,154" fill="#172554"/>
+            <polygon points="28,112 212,137 314,73 130,54" fill="#334155"/>
+            <polygon points="122,56 226,70 236,64 132,50" fill="#2563eb" stroke="#0f172a" stroke-width="1.2"/>
+            <rect x="166" y="54" width="14" height="28" fill="#0f172a"/>
+            <polygon points="169,82 177,82 171,92" fill="#f97316"/>
+            <rect x="242" y="96" width="24" height="38" fill="#1e40af" stroke="#0f172a" stroke-width="1"/>
+            <rect x="272" y="92" width="24" height="34" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+            <text x="170" y="22" text-anchor="middle" font-size="9" font-weight="bold" fill="#A31D24">VF-12025 地軌式大幅面雷射切割機（可定制 0–45° 坡口）</text>
+          </svg>
+        `;
+      }
+      if (dmType === 'welder') {
+        return `
+          <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
+            <rect x="28" y="38" width="96" height="106" rx="6" fill="#18181b" stroke="#09090b" stroke-width="1.6"/>
+            <rect x="42" y="48" width="38" height="24" rx="2" fill="#0284c7" stroke="#94a3b8" stroke-width="1.2"/>
+            <text x="76" y="106" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#ffffff">ZEUS LASER</text>
+            <text x="76" y="122" text-anchor="middle" font-size="7.5" fill="#94a3b8">水冷 1500–3000W</text>
+            <rect x="172" y="48" width="112" height="96" rx="8" fill="#eab308" stroke="#18181b" stroke-width="1.8"/>
+            <rect x="172" y="48" width="30" height="96" rx="4" fill="#18181b"/>
+            <rect x="177" y="58" width="20" height="16" rx="2" fill="#38bdf8"/>
+            <text x="242" y="96" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#18181b">風冷 1200W</text>
+            <text x="242" y="110" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#18181b">50KG 便攜型</text>
+            <path d="M124 72 C145 72, 145 42, 162 42" fill="none" stroke="#ea580c" stroke-width="3"/>
+            <text x="170" y="20" text-anchor="middle" font-size="9" font-weight="bold" fill="#A31D24">水冷（1500–3000W）／風冷（1200W）手持雷射焊接機</text>
+          </svg>
+        `;
+      }
+      if (dmType === 'cleaner') {
+        return `
+          <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
+            <rect x="44" y="34" width="116" height="114" rx="6" fill="#18181b" stroke="#09090b" stroke-width="1.8"/>
+            <rect x="64" y="48" width="52" height="32" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="68" y="52" width="44" height="24" fill="#38bdf8"/>
+            <text x="102" y="114" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff">ZEUS LASER</text>
+            <text x="102" y="130" text-anchor="middle" font-size="7.5" fill="#fb923c">10米線纜 ・ 六種清洗模式</text>
+            <rect x="192" y="44" width="116" height="96" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+            <rect x="206" y="64" width="44" height="56" fill="#9a3412" opacity="0.85"/>
+            <rect x="250" y="64" width="44" height="56" fill="#cbd5e1"/>
+            <line x1="250" y1="54" x2="250" y2="128" stroke="#A31D24" stroke-width="2" stroke-dasharray="3,2"/>
+            <text x="228" y="96" text-anchor="middle" font-size="8" font-weight="bold" fill="#ffffff">除鏽前</text>
+            <text x="272" y="96" text-anchor="middle" font-size="8" font-weight="bold" fill="#0f172a">除鏽後</text>
+            <text x="170" y="20" text-anchor="middle" font-size="9" font-weight="bold" fill="#A31D24">手持光纖雷射除鏽機（掃描寬度可達 300mm 連續可調）</text>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
+          <rect x="52" y="34" width="168" height="108" rx="5" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.8"/>
+          <rect x="52" y="106" width="168" height="10" fill="#334155"/>
+          <rect x="68" y="46" width="110" height="52" rx="2" fill="#1e293b"/>
+          <polygon points="82,88 158,88 166,78 90,78" fill="#94a3b8"/>
+          <rect x="116" y="50" width="12" height="22" fill="#e2e8f0"/>
+          <polygon points="118,72 126,72 122,82" fill="#f97316"/>
+          <rect x="228" y="62" width="66" height="44" rx="3" fill="#0f172a"/>
+          <rect x="232" y="66" width="58" height="36" fill="#0284c7"/>
+          <text x="261" y="87" text-anchor="middle" font-size="8" font-weight="bold" fill="#ffffff">CNC SYSTEM</text>
+          <text x="170" y="20" text-anchor="middle" font-size="9" font-weight="bold" fill="#A31D24">宙斯雷射高精密加工設備（刀口上的精準工藝）</text>
+        </svg>
+      `;
+    }
+
+    function renderProductDmAppendixPage(seller, sellerAddress, docType, contractDate, salesName, salesPhone, machineModel, pageIdx, totalPages) {
+      const dmType = state.dmType || 'vf30';
+
+      let dmTitle = 'VF-30 光纖雷射切割機';
+      let dmSub = 'VF-30 FIBER LASER CUTTING MACHINE ｜ 高剛性 ｜ 高穩定性 ｜ 高精度 ｜ 高效防塵';
+      let paramRows = [
+        ['加工範圍（長 × 寬）', '3000 × 1500 mm'],
+        ['X 軸行程 / Y 軸行程', '1500 mm ／ 3000 mm'],
+        ['X/Y 軸定位精度 / 重複定位精度', '±0.05 mm/m ／ ±0.03 mm'],
+        ['數控系統 / 最大速度', '柏楚（BoChu）/ 客製化系統 ｜ 80 m/min'],
+        ['相數 / 額定電壓 / 頻率', '3 相 ｜ 380V ｜ 60Hz'],
+        ['雷射功率 / 總電源防護等級', '3000W – 12000W ｜ IP54']
+      ];
+      let scopeText = '專用於切割以下金屬材料：\n• 碳鋼板：0.5 – 20 mm\n• 不鏽鋼板：0.5 – 10 mm\n• 鍍鋅板、電解板、鋁合金板：0.5 – 8 mm\n• 黃銅與紅銅等金屬材料：0.5 – 8 mm';
+      let featuresList = [
+        '選用一線品牌雷射源，確保光束質量更卓越。',
+        '全機型採用非接觸式隨動系統，保證切割無損，大幅提升切割品質。',
+        '搭載日本伺服傳動系統，一線品牌加持，穩定性極佳。',
+        '進口高精度滾珠螺桿與線性導軌傳動系統，頂級配置超強體驗。',
+        '配備工業級水冷系統，確保機器運行恆溫穩定。',
+        '採用航空級鋁型龍門橫樑，質量更輕，切割速度更快。'
+      ];
+      let extraHighlightsHtml = '';
+
+      if (dmType === 'egs3015') {
+        dmTitle = 'EG-S3015-3000W 單工作台光纖雷射切割機';
+        dmSub = 'SINGLE PLATFORM FIBER LASER CUTTING MACHINE ｜ 凱普林 3000W ｜ 超控自動調焦與數控系統';
+        paramRows = [
+          ['有效切割行程（X × Y × Z）', '3010 × 1510 mm（X 1510 / Y 3010 / Z 100mm）'],
+          ['光纖雷射光源 / 切割頭', '凱普林（BWT）3000W ／ 超控自動調焦切割頭'],
+          ['數控系統 / 工控主機', '超控專業雷射切割數控系統 ＋ 工業級工控電腦'],
+          ['定位精度 / 重複定位精度', '定位精度 ±0.05 mm ／ 重複定位精度 ±0.03 mm'],
+          ['最大加速度 / 最大空移速度', '0.4G 加速度 ／ 40 m/min'],
+          ['伺服電機 / 減速機 / 導軌齒排', '雷賽（750W×3+400W煞車）＋ 新寶減速機 ＋ 25型重負荷線軌'],
+          ['冷水機 / 電源輸入 / 工作溫度', '埃維塔 3000W 雙溫雙控 ｜ 三相 380V / 50–60Hz ｜ 5–40°C']
+        ];
+        scopeText = '專為中厚板金屬鈑金加工、機械零件製造與高效率量產所設計：\n• 具備 3010 × 1510 mm 大幅面加工範圍。\n• 品質切割能力：碳鋼（黑鐵）1–14mm ／ 不鏽鋼（白鐵）1–6mm ／ 鋁合金 1–3mm ／ 鍍鋅板 1–5mm。\n• 標準配備電動定時定量自動潤滑注油系統、抽屜式下料集料推車及內置式整合電控箱。';
+        featuresList = [
+          '【床身製造產線】高剛性管焊結構與應力消除：嚴選原料→結構焊接→高溫回火去應力處理→噴砂除鏽→五面體龍門銑床精密鑽銑加工→粉體烤漆塗裝。',
+          '【精密機加工製程】關鍵傳動機構精密加工：優質鋼材→CNC 精密鑽銑加工→25 型重負荷線性滑軌與精密研磨級 2M 斜齒輪／齒排精密組裝校正。',
+          '【鈑金外罩產線】模組化高質感機殼工藝：冷軋鋼板光纖雷射下料→CNC 數控折床成型→表面研磨拋光→自動化粉體烤漆產線。',
+          '【高性價比全配核心】搭載凱普林 3000W 光纖雷射源、超控自動調焦切割頭與數控系統、埃維塔雙溫冷水機及正泰氣路控制組件。'
+        ];
+        extraHighlightsHtml = `
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-top:7px;">
+            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:4px 6px; background:#fff; border-radius:4px;">
+              <div style="font-size:8.2pt; font-weight:900; color:#A31D24;">① 高剛性管焊床身產線</div>
+              <div style="font-size:7.4pt; color:#334155; margin-top:2px;">高溫回火去應力＋五面體龍門銑床精密加工，長期高速運行零變形。</div>
+            </div>
+            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:4px 6px; background:#fff; border-radius:4px;">
+              <div style="font-size:8.2pt; font-weight:900; color:#A31D24;">② 精密機加工傳動組裝</div>
+              <div style="font-size:7.4pt; color:#334155; margin-top:2px;">25型重負荷線軌＋2M研磨斜齒排＋雷賽伺服＋新寶 SHIMPO 減速機。</div>
+            </div>
+            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:4px 6px; background:#fff; border-radius:4px;">
+              <div style="font-size:8.2pt; font-weight:900; color:#A31D24;">③ 智慧潤滑與內置電控</div>
+              <div style="font-size:7.4pt; color:#334155; margin-top:2px;">標配電動定時定量自動注油、抽屜式接料推車與內置整合電控箱。</div>
+            </div>
+          </div>
+        `;
+      } else if (dmType === 'vf6012g') {
+        dmTitle = 'VF-6012G 半自動上料光纖雷射切管機';
+        dmSub = 'SEMI-AUTOMATIC FEEDING LASER TUBE CUTTING MACHINE ｜ 高剛性 ｜ 高穩定性 ｜ 高精度 ｜ 高效防塵';
+        paramRows = [
+          ['雷射功率 (Laser power)', '3000W（可選配更高功率）'],
+          ['切割管徑 (Suitable aperture range)', 'φ6 – φ120 mm ／ φ15 – φ250 mm'],
+          ['X / Y / Z 軸行程', 'X 軸 300mm ｜ Y 軸 6000mm ｜ Z 軸 150mm'],
+          ['X/Y 軸定位與重複定位精度', '定位精度 ±0.05mm/m ｜ 重複定位精度 ±0.03mm'],
+          ['B 軸最大定位速度 / 夾頭最大承重', '200 rpm ｜ 夾頭最大承重 80 KG'],
+          ['上料方式 / 最短尾料長度', '半自動上料（Semi-automatic feeding）｜ 最短尾料 50 mm'],
+          ['供電電壓 / 總電源防護等級', '380V / 50–60Hz ｜ IP54']
+        ];
+        scopeText = '專為金屬管材與異型材高速精密切割設計：\n• 支援圓管、方管、矩形管、橢圓管、槽鋼、角鋼等各類金屬管材切斷、開孔及輪廓切割。';
+        featuresList = [
+          '夾頭硬實力：多方面提升運行速度，帶給您極速切割的全新體驗。',
+          '極短尾料・物盡其用：最短尾料僅 50mm，提升切割效率的同時讓原料物盡其用，大幅降低生產成本。',
+          '高效自動上料系統：配備高速自動上料，中型管材僅需 20 秒即可快速上料，大幅提升安全性並節省人力。',
+          '夾頭避讓式設計：透過合理的夾頭結構避讓設計，取得最短的安全距離，最大限度提高材料利用率。'
+        ];
+      } else if (dmType === 'vf60g') {
+        dmTitle = 'VF-60G 光纖雷射切管機';
+        dmSub = 'VF-60G FIBER LASER TUBE CUTTING MACHINE ｜ 高剛性 / 高穩定性 / 高精度 / 高效防塵';
+        paramRows = [
+          ['加工管徑範圍', 'φ8–φ125mm ／ φ15–φ230mm ／ φ10–φ350mm'],
+          ['ABC 軸最大轉速 / X 軸最大加速度', '110 rpm ｜ 1G 加速度'],
+          ['最大運行速度 / 最大承重', '150 m/min ｜ 100kg / 200kg / 300kg'],
+          ['上料長度 / 尾料長度', '2200 – 6100 mm ｜ 60 – 100 mm'],
+          ['相數 / 雷射功率 / 防護等級', '3 相 ｜ 3000W – 12000W ｜ IP54']
+        ];
+        scopeText = '針對管材與型材市場所開發，本機採用最新切割系統：\n• 可適應不同金屬材質管材與型材的切斷、開孔及輪廓切割。\n• 廣泛應用於石油化工、體育器材、建築機械、電梯製造等行業。';
+        featuresList = [
+          '極致精準：切割精度極高，輪廓精度可達 ±0.05 mm。',
+          '完美切面：切口平整、無毛邊且熱影響區小，輕鬆完成複雜圖形切割。',
+          '高效量產：具備強大的彈性加工能力，採用專業操作系統與套料軟體，可實現高效率的批量化生產。'
+        ];
+      } else if (dmType === 'vf60') {
+        dmTitle = 'VF-60 光纖雷射切割機';
+        dmSub = 'VF-60 SERIES SINGLE PLATFORM FIBER LASER CUTTING MACHINE ｜ 高剛性 ｜ 高穩定性 ｜ 高精度 ｜ 高效防塵';
+        paramRows = [
+          ['加工範圍（長 × 寬）', '6000×1500mm ／ 6000×2000mm ／ 6000×2500mm'],
+          ['X 軸行程 / Y 軸行程', '1500 / 2000 / 2500 mm ｜ Y 軸 6000 mm'],
+          ['X/Y 軸定位與重複定位精度', '定位精度 ±0.05mm/m ｜ 重複定位精度 ±0.03mm'],
+          ['數控系統 / 最大速度', '柏楚（BoChu）/ 客製化系統 ｜ 100 m/min'],
+          ['相數 / 額定電壓 / 頻率', '3 相 ｜ 380V ｜ 50Hz'],
+          ['雷射功率 / 總電源防護等級', '3000W – 30000W ｜ IP54']
+        ];
+        scopeText = '適用材質與厚度：\n• 1 – 50 mm：碳鋼板 ｜ 1 – 40 mm：不鏽鋼板\n• 1 – 30 mm：鋁合金板 ｜ 1 – 10 mm：黃銅與紅銅等金屬材料\n• 各厚度適用：鍍鋅板、電解板、冷軋板。';
+        featuresList = [
+          '高性能機台搭配獨家製造工藝，保證連續使用 20 年不變形。',
+          '搭載一線品牌雷射源（發生器），光束質量佳，光路更精準。',
+          '採用進口導軌傳動原裝件與伺服馬達，兼具高精度與高速度。',
+          '極低耗電量，有效控制您的營運成本。',
+          '智慧化人機介面（HMI），系統易於學習與操作；標準化加工範圍，完美適配多數板材切割需求。'
+        ];
+      } else if (dmType === 'vf30h') {
+        dmTitle = 'VF-30H / 40H / 60H 光纖雷射交換台切割機';
+        dmSub = 'EXCHANGE PLATFORM FIBER LASER CUTTING MACHINE ｜ 高剛性 ｜ 高穩定性 ｜ 高精度 ｜ 高效防塵';
+        paramRows = [
+          ['加工範圍（長 × 寬）', '3000×1500mm*2 ／ 4000×2000mm*2 ／ 6000×2500mm*2'],
+          ['X 軸行程 / Y 軸行程', '1500 / 2000 / 2500 mm ｜ Y 軸 3000 / 4000 / 6000 mm'],
+          ['X/Y 軸定位與重複定位精度', '定位精度 ±0.05mm/m ｜ 重複定位精度 ±0.03mm'],
+          ['數控系統 / 最大速度', '柏楚（BoChu）/ 客製化系統 ｜ 100 m/min'],
+          ['相數 / 額定電壓 / 頻率', '3 相 ｜ 380V ｜ 50Hz'],
+          ['雷射功率 / 總電源防護等級', '3000W – 30000W（VF-60H：6000W–30000W）｜ IP54']
+        ];
+        scopeText = '專用於切割以下金屬材料：\n• 0.5 – 50 mm：碳鋼板、不鏽鋼板\n• 各厚度適用：鍍鋅板、電解板、冷軋板\n• 0.5 – 30 mm：鋁合金板 ｜ 0.5 – 20 mm：黃銅與紅銅';
+        featuresList = [
+          '選用一線品牌雷射源，確保光束質量更卓越。',
+          '全機型採用非接觸式隨動系統，保證切割無損，大幅提升切割品質。',
+          '搭載日本伺服傳動系統，一線品牌加持，穩定性極佳。',
+          '進口高精度滾珠螺桿與線性導軌傳動系統，頂級配置超強體驗。',
+          '配備工業級水冷系統，確保機器運行恆溫穩定；採用航空級鋁型龍門橫樑，質量更輕，切割速度更快。'
+        ];
+      } else if (dmType === 'vf12025') {
+        dmTitle = 'VF-12025（可定制坡口切割）地軌式光纖雷射切割機';
+        dmSub = 'GROUND RAIL TYPE LARGE FORMAT LASER CUTTING MACHINE ｜ 高剛性 ｜ 高穩定性 ｜ 高精度 ｜ 高效防塵';
+        paramRows = [
+          ['加工範圍（長 × 寬）', '12000 × 2500 mm（長度 / 寬度可定制）'],
+          ['X / Y 軸行程', 'X 軸 2500mm（可定制）｜ Y 軸 12000mm（可定制）'],
+          ['X/Y 軸定位與重複定位精度', '定位精度 ±0.05mm ｜ 重複定位精度 ±0.03mm'],
+          ['加速度 / 數控系統', '1.5G 加速度 ｜ 柏楚（BoChu）/ 客製化系統'],
+          ['相數 / 額定電壓 / 頻率', '3 相 ｜ 380V ｜ 50Hz'],
+          ['雷射功率 / 總電源防護等級', '12000W – 60000W ｜ IP54']
+        ];
+        scopeText = '超大幅面雷射切割機為厚板切割的經典之作：\n• 本機台採用分段式設計，可自由客製化加工範圍。\n• 廣泛應用於船舶重工、鋼結構、石油化工、專用車輛製造與工程機械等領域。';
+        featuresList = [
+          '採用強化型焊接機台，經高溫回火與振動時效處理以消除應力，結合中空機台結構與無骨架工作台設計。',
+          '機台各區皆設有分時、分區、分段的除塵裝置，可實現隨動精準除塵。',
+          '採用總線控制系統，有效提升機台運動性能，具備更高的定位與更高的加工效率。',
+          '切割頭具備雙重冷卻結構，並內建智慧防撞與自動調高功能。',
+          '可選配坡口切割功能，實現 0°–45° 坡口一次成型。'
+        ];
+      } else if (dmType === 'welder') {
+        dmTitle = '手持雷射焊接機（水冷 / 風冷雙系列）';
+        dmSub = 'HAND-HELD LASER WELDING MACHINE ｜ 焊道美觀 / 性能穩定 / 靈活便捷 / 節省人工';
+        paramRows = [
+          ['設備功率 (Laser power)', '水冷系列：1500W / 2000W / 3000W ｜ 風冷系列：1200W'],
+          ['冷卻方式 (Cooling method)', '水冷（雙溫工業水冷機）｜ 風冷（全鋁精密風冷散熱）'],
+          ['雷射波長 (Laser wavelength)', '1064 – 1080 nm'],
+          ['光纖線長度 (Fiber optic cable)', '水冷系列：10M ｜ 風冷系列：4.4M / 10M'],
+          ['最大焊接厚度 (Max thickness)', '水冷系列：4 – 8 mm ｜ 風冷系列：5 mm'],
+          ['光斑寬度可調範圍 / 重量', '0.2 – 5 mm 連續可調 ｜ 水冷 175KG ／ 風冷 50KG']
+        ];
+        scopeText = '應用廣泛：可廣泛應用於金屬設備、不鏽鋼製品等行業中複雜及不規則的焊接工藝。\n• 適用於廚衛五金、機箱機櫃、廣告字牌、門窗護欄及自動化機械鈑金焊接。';
+        featuresList = [
+          '智慧控制：巧妙的內部設計與良好的交互控制系統（HMI）。',
+          '人體工學：焊槍設計輕巧、手感舒適，單手即可掌控，操作極為簡便。',
+          '安全防護：機器配備安全報警系統，安全性極高。',
+          '完美焊道：焊縫美觀、速度快、無耗材、無焊疤、無變色，焊後無需打磨拋光。',
+          '【風冷系列專屬優勢】：相比傳統水冷焊接機，重量大幅降低 50%（僅 50KG）、體積縮小 2 倍；採用超大面積全鋁精密風冷散熱器，隨開隨用無需等待預熱。'
+        ];
+      } else if (dmType === 'cleaner') {
+        dmTitle = '手持雷射除鏽機（非接觸式綠色環保清洗）';
+        dmSub = 'HAND-HELD LASER CLEANING MACHINE ｜ 性能穩定 / 靈活便捷 / 安全環保';
+        paramRows = [
+          ['設備功率 (Laser power)', '1200W（亦可選配 1000W / 1500W / 2000W 水冷機型）'],
+          ['冷卻方式 / 雷射功率調節', '風冷（獨立散熱風道）｜ 10% – 100% 連續線性可調'],
+          ['焦距 (Focal length) / 掃描寬度', '焦距 500 mm ｜ 掃描寬度可達 300 mm 連續可調'],
+          ['線纜長度 (Cable length)', '標配 10 米（Standard 10M）'],
+          ['六種清洗模式 (Cleaning mode)', '直線 / 矩形 / 圓形 / 正弦波 / 雙螺旋 / 自由模式']
+        ];
+        scopeText = '宙斯雷射新一代專業手持雷射清洗機，無介質、無藥劑、無塵、無水：\n• 可清除物體表面的樹脂、油漆、油污、污垢、鏽跡、塗層、鍍層及氧化層。\n• 廣泛應用於船舶製造、汽車修護、橡膠模具、高端機床、軌道交通及環保清洗等領域。';
+        featuresList = [
+          '精準清潔：可實現精準位置、精準尺寸的選擇性清洗，絕不損傷零件基體。',
+          '高效散熱：獨立散熱風道設計，確保光熱不外溢，散熱速度更迅速。',
+          '安全環保：過程不需任何化學清潔劑，無耗材，極致安全且友善環境。',
+          '靈活操作：符合人體工學設計，操作簡單，可手持或配合機械手臂實現自動化清潔。',
+          '穩定省時：雷射清洗系統運行穩定，清潔效率極高，為您節省大量時間成本。'
+        ];
+      } else if (dmType === 'precision') {
+        dmTitle = '桌面型精密光纖雷射切割機（微米級 ±0.02mm）';
+        dmSub = 'DESKTOP PRECISION FIBER LASER CUTTING MACHINE ｜ 微米級精度 ｜ 大理石檯面 ｜ 直線電機驅動';
+        paramRows = [
+          ['可選加工幅面', '600×600 mm ／ 600×800 mm ／ 1250×1250 mm'],
+          ['X、Y 軸傳動與驅動器', '清能德創驅動器 ＋ X、Y 軸高速直線電機（1m/s、1G加速度）'],
+          ['Z 軸傳動與直線導軌', '雷賽剎車伺服電機 ＋ 台灣 TBI 滾珠螺桿 ＋ 上銀 HIWIN 方形導軌'],
+          ['切割公差與定位', '微米級切割公差 ±0.02 mm ｜ 紅光精準定位 ＋ CNC 自動調高'],
+          ['總功率 / 工作電源', '總功率 < 6KW ｜ 380V / 50–60Hz / 60A']
+        ];
+        scopeText = '典型適用場景：\n• 小型精密加工廠、研發工作室、創客空間\n• 電子零組件、精密五金、沖壓/壓鑄件打樣、首飾及小批量客製化量產。';
+        featuresList = [
+          '微米級精度：切割公差可達 ±0.02mm，重複定位精度極高。',
+          '高剛性大理石檯面：抗震吸熱穩定性極佳，確保長時間微米級切割零變形。',
+          '切口品質優異：切縫極窄、邊緣光滑無毛刺、無掛渣，大幅減少二次打磨。',
+          '清潔環保：全封閉桌面型設計佔地面積小，可選配煙霧淨化機，工作環境更健康。'
+        ];
+      }
+
+      const paramRowsHtml = paramRows.map(r => `
+        <tr>
+          <td style="width: 42%; font-weight: 700; background: #f1f5f9;">${escapeHtml(r[0])}</td>
+          <td style="width: 58%; font-weight: 600;">${escapeHtml(r[1])}</td>
+        </tr>
+      `).join('');
+
+      const featuresHtml = featuresList.map(f => `
+        <li style="margin-bottom: 3px; line-height: 1.4;">${escapeHtml(f)}</li>
+      `).join('');
+
+      const scopeLinesHtml = scopeText.split('\n').map(l => `<div style="margin-bottom: 2.5px;">${escapeHtml(l)}</div>`).join('');
+
+      return `
+        <div class="a4-sheet">
+          <div class="sheet-body">
+            ${renderMastheadHtml(seller, sellerAddress, docType, contractDate, salesName, salesPhone, `PAGE ${pageIdx} / ${totalPages}`)}
+
+            <div style="border: 1.5px solid #cbd5e1; border-top: 4px solid #A31D24; background: #ffffff; padding: 9px 11px; margin-bottom: 7px;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+                <div>
+                  <div style="display: flex; align-items: center; gap: 8px; line-height: 1.35;">
+                    <span style="display:inline-block; width:10px; height:10px; background:#A31D24;"></span>
+                    <span style="font-size: 14pt; font-weight: 900; color: #A31D24; letter-spacing: 0.5px;">${escapeHtml(dmTitle)}</span>
+                  </div>
+                  <div style="font-size: 7.8pt; font-weight: 700; color: #64748b; margin-top: 2px;">${escapeHtml(dmSub)}</div>
+                </div>
+                <div style="text-align: right; flex-shrink: 0;">
+                  ${getZeusLogoSvg(26, '#A31D24')}
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 43% 57%; gap: 9px; margin-top: 7px; align-items: center;">
+                <div style="border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; padding: 5px; text-align: center;">
+                  ${renderDmMachineIllustration(dmType)}
+                  <div style="font-size: 7.3pt; color: #64748b; margin-top: 2px;">▲ 設備外觀結構示意（實機依合約配置生產）</div>
+                </div>
+                <div>
+                  <table class="dm-table">
+                    <thead>
+                      <tr>
+                        <th colspan="2">【參數規格】 Technical Parameter</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${paramRowsHtml}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              ${extraHighlightsHtml}
+            </div>
+
+            <div style="display: grid; grid-template-columns: 42% 58%; gap: 9px; margin-bottom: 7px;">
+              <div style="border: 1px solid #cbd5e1; padding: 7px 9px; background: #f8fafc;">
+                <div class="dm-red-badge" style="margin-bottom: 5px;">【適用範圍 Scope of Application】</div>
+                <div style="font-size: 8.1pt; line-height: 1.45; color: #1e293b;">
+                  ${scopeLinesHtml}
+                </div>
+              </div>
+              <div style="border: 1px solid #cbd5e1; padding: 7px 9px; background: #ffffff;">
+                <div class="dm-red-badge" style="margin-bottom: 5px;">【產品特點 Product Features】</div>
+                <ul style="margin: 0; padding-left: 15px; font-size: 8pt; color: #1e293b;">
+                  ${featuresHtml}
+                </ul>
+              </div>
+            </div>
+
+            <div style="background: #1e293b; color: #ffffff; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <div style="background: #A31D24; padding: 5px 10px; text-align: center; flex-shrink: 0;">
+                <div style="font-size: 9.5pt; font-weight: 900; letter-spacing: 1px;">切割與加工工藝</div>
+                <div style="font-size: 7.2pt; letter-spacing: 1px; opacity: 0.9;">PROCESSING CASE</div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; flex: 1; text-align: center; font-size: 7.8pt;">
+                <div style="background: #334155; padding: 4px; border-radius: 4px;">
+                  <div style="font-weight: 800; color: #fb923c;">高精度切縫</div>
+                  <div style="font-size: 7.2pt; color: #e2e8f0; margin-top: 2px;">斷面光滑垂直・無毛刺</div>
+                </div>
+                <div style="background: #334155; padding: 4px; border-radius: 4px;">
+                  <div style="font-weight: 800; color: #fb923c;">複雜輪廓成型</div>
+                  <div style="font-size: 7.2pt; color: #e2e8f0; margin-top: 2px;">異型孔位・坡口一次完成</div>
+                </div>
+                <div style="background: #334155; padding: 4px; border-radius: 4px;">
+                  <div style="font-weight: 800; color: #fb923c;">熱影響區極小</div>
+                  <div style="font-size: 7.2pt; color: #e2e8f0; margin-top: 2px;">工件零變形・免二次打磨</div>
+                </div>
+                <div style="background: #334155; padding: 4px; border-radius: 4px;">
+                  <div style="font-weight: 800; color: #fb923c;">24H 連續量產</div>
+                  <div style="font-size: 7.2pt; color: #e2e8f0; margin-top: 2px;">高剛性退火床身・永不停機</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sheet-footer">
+            <span>宙斯雷射 ZEUS LASER — 官方產品技術型錄附錄（${escapeHtml(dmTitle)}）</span>
+            <span>PAGE: ${pageIdx} / ${totalPages}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBrandAndServiceDmPage(seller, sellerAddress, docType, contractDate, salesName, salesPhone, machineModel, pageIdx, totalPages) {
+      return `
+        <div class="a4-sheet">
+          <div class="sheet-body">
+            ${renderMastheadHtml(seller, sellerAddress, docType, contractDate, salesName, salesPhone, `PAGE ${pageIdx} / ${totalPages}`)}
+
+            <div style="border: 1.5px solid #cbd5e1; border-top: 4px solid #A31D24; padding: 9px 11px; margin-bottom: 8px; background: #ffffff;">
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 7px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  ${getZeusLogoSvg(30, '#18181b')}
+                  <div>
+                    <div style="font-size: 13pt; font-weight: 900; color: #0f172a; letter-spacing: 1px;">宙斯文化 ENTERPRISE CULTURE</div>
+                    <div style="font-size: 7.8pt; color: #A31D24; font-weight: 800;">雷射的專家 永不停機 ｜ 切割 ／ 焊接 ／ 自動化 ／ 智能化</div>
+                  </div>
+                </div>
+                <div style="text-align: right; font-size: 7.8pt; color: #475569; font-weight: 700;">
+                  打造您的事業神話<br/>ZEUS LASER TECHNOLOGY
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3.5px solid #A31D24; padding: 7px; border-radius: 4px;">
+                  <div style="font-size: 9.8pt; font-weight: 900; color: #A31D24; margin-bottom: 4px;">● 企業精神</div>
+                  <div style="font-size: 8.4pt; font-weight: 700; color: #0f172a; line-height: 1.55;">
+                    解決問題、實事求是<br/>
+                    永續經營，永不停機。
+                  </div>
+                </div>
+
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3.5px solid #A31D24; padding: 7px; border-radius: 4px;">
+                  <div style="font-size: 9.8pt; font-weight: 900; color: #A31D24; margin-bottom: 4px;">● 企業理念</div>
+                  <div style="font-size: 8.2pt; color: #1e293b; line-height: 1.55;">
+                    雙贏，對得起的價格與價值<br/>
+                    技術本位，專業是基本<br/>
+                    服務是價值，口碑是生命。
+                  </div>
+                </div>
+
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3.5px solid #A31D24; padding: 7px; border-radius: 4px;">
+                  <div style="font-size: 9.8pt; font-weight: 900; color: #A31D24; margin-bottom: 4px;">● 企業競爭力</div>
+                  <div style="font-size: 7.9pt; color: #1e293b; line-height: 1.48;">
+                    <strong>不只是 CP 值</strong> — 耐用、實用、刀口上的精準設備。<br/>
+                    <strong>完善的售後服務</strong> — 遠端服務，完善備品，永久保修。<br/>
+                    <strong>實體展售網路品牌</strong> — 實體展示場區，團隊穩健，品質保證。
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="background: #18181b; color: #ffffff; padding: 8px 11px; margin-bottom: 8px; border-left: 5px solid #A31D24; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+              <div>
+                <div style="font-size: 11pt; font-weight: 900; letter-spacing: 0.8px; color: #ffffff;">
+                  無限進步 勇於挑戰 <span style="font-size: 8.2pt; font-weight: 600; color: #fca5a5;">Innovation, Flexibility, Advanced Technology</span>
+                </div>
+                <div style="font-size: 8pt; color: #e2e8f0; margin-top: 3px;">
+                  嚴謹把關細節品質，宙斯精神堅持最高品質 ｜ <strong>嚴謹的品控、第一手的技術、提供不停機的保障</strong>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-shrink: 0; text-align: center;">
+                <div style="background: #27272a; border: 1px solid #3f3f46; padding: 4px 9px; border-radius: 4px;">
+                  <div style="font-size: 10.5pt; font-weight: 900; color: #fb923c;">CE / FDA</div>
+                  <div style="font-size: 6.8pt; color: #cbd5e1;">國際認證品質保證</div>
+                </div>
+                <div style="background: #27272a; border: 1px solid #3f3f46; padding: 4px 9px; border-radius: 4px;">
+                  <div style="font-size: 10.5pt; font-weight: 900; color: #fb923c;">2000+</div>
+                  <div style="font-size: 6.8pt; color: #cbd5e1;">設備售後實績見證</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="border: 1.5px solid #cbd5e1; padding: 8px 10px; background: #f8fafc;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <div class="dm-red-badge">宙斯雷射五大售後服務保證體系（全年 365 天守護您的產線）</div>
+                <span style="font-size: 7.8pt; font-weight: 700; color: #475569;">彰化鹿港實體展示中心：(04) 778-4009</span>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;">
+                <div style="background: #ffffff; border: 1px solid #cbd5e1; padding: 6px 8px; border-radius: 5px;">
+                  <div style="font-size: 8.8pt; font-weight: 900; color: #A31D24; margin-bottom: 2px;">① 24 小時服務專線 (24-Hour Service)</div>
+                  <div style="font-size: 7.7pt; color: #334155; line-height: 1.45;">
+                    宙斯雷射提供全年 365 天的電話技術支援，亦可視需求由專家進行遠端診斷。此外，我們將定期拜訪客戶以確保服務品質，即時掌握您在使用中遇到的問題與需求，並分享相關產業動態與資訊。
+                  </div>
+                </div>
+
+                <div style="background: #ffffff; border: 1px solid #cbd5e1; padding: 6px 8px; border-radius: 5px;">
+                  <div style="font-size: 8.8pt; font-weight: 900; color: #A31D24; margin-bottom: 2px;">② 維修與保養 (Repair &amp; Maintenance)</div>
+                  <div style="font-size: 7.7pt; color: #334155; line-height: 1.45;">
+                    透過我們的預防性維護管理，助您實現設備利用率最大化。宙斯雷射的服務採用模組化架構，確保您獲得完全符合期望與需求的服務。我們會根據用戶狀況制定培訓計畫，與操作人員進行技術交流與培訓，並同步最新的產品技術與動態。
+                  </div>
+                </div>
+
+                <div style="background: #ffffff; border: 1px solid #cbd5e1; padding: 6px 8px; border-radius: 5px;">
+                  <div style="font-size: 8.8pt; font-weight: 900; color: #A31D24; margin-bottom: 2px;">③ 故障排除 (Fault Clearing)</div>
+                  <div style="font-size: 7.7pt; color: #334155; line-height: 1.45;">
+                    協助客戶深入分析故障原因、制定精準解決方案，並迅速排除故障，讓系統在最短時間內恢復正常運作與業務處理，將產線中斷風險降至最低。
+                  </div>
+                </div>
+
+                <div style="background: #ffffff; border: 1px solid #cbd5e1; padding: 6px 8px; border-radius: 5px;">
+                  <div style="font-size: 8.8pt; font-weight: 900; color: #A31D24; margin-bottom: 2px;">④ 備品供應 (Spare Parts Service)</div>
+                  <div style="font-size: 7.7pt; color: #334155; line-height: 1.45;">
+                    宙斯雷射產品採用大量供應的模組化設計，替換性高，能保證更換迅速。公司與辦事處皆備有常用零件與光學耗材庫存，確保問題處理更加即時、高效，實現永續運作不停機。
+                  </div>
+                </div>
+
+                <div style="grid-column: span 2; background: #fff7ed; border: 1px solid #fdba74; padding: 6px 8px; border-radius: 5px;">
+                  <div style="font-size: 8.8pt; font-weight: 900; color: #c2410c; margin-bottom: 2px;">⑤ 即時到廠服務 (On-site Service)</div>
+                  <div style="font-size: 7.8pt; color: #1e293b; line-height: 1.45;">
+                    宙斯雷射工程專家在北、中、南多個地區日夜待命，並透過覆蓋廣泛的服務網絡迅速抵達現場進行調校與維修，大幅降低您的停工損失。<strong>雷射大小事，交給宙斯雷射 — 提供先進的雷射應用解決方案！</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sheet-footer">
+            <span>宙斯雷射 ZEUS LASER — 品牌文化與五大售後服務保證（官方 LINE：@7715NDAP / @zeuslaser）</span>
+            <span>PAGE: ${pageIdx} / ${totalPages}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPage3ConsumablesHtml(accentClass) {
+      if (state.consumableType === 'marking') {
+        return `
+          <div class="section-title ${accentClass}">五、標準配件明細與雷雕機選購耗材備品參考表</div>
+          <table class="contract-table">
+            <thead>
+              <tr>
+                <th colspan="3" style="text-align: left; padding-left: 10px;">
+                  隨附標準配件：電源線、USB 傳輸線、腳踏開關、焦距定位尺、軟體授權組
+                </th>
+              </tr>
+              <tr>
+                <th style="width: 38%; background: #e2e8f0; color: #0f172a;">備品 / 選購配件名稱</th>
+                <th style="width: 28%; background: #e2e8f0; color: #0f172a;">計價單位</th>
+                <th style="width: 34%; background: #e2e8f0; color: #0f172a;">參考單價（未稅 NTD）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align:center; font-weight:700;">聚焦場鏡（110 / 150 / 200mm）</td>
+                <td style="text-align:center;">1 顆</td>
+                <td style="text-align:center;">4,500 元</td>
+              </tr>
+              <tr>
+                <td style="text-align:center; font-weight:700;">300 × 600 mm 鋁合金多孔底板</td>
+                <td style="text-align:center;">1 片</td>
+                <td style="text-align:center;">6,000 元</td>
+              </tr>
+              <tr>
+                <td style="text-align:center; font-weight:700;">100mm 三爪旋轉軸治具</td>
+                <td style="text-align:center;">1 組</td>
+                <td style="text-align:center;">21,000 元</td>
+              </tr>
+              <tr>
+                <td style="text-align:center; font-weight:700;">110V 煙霧淨化集塵機</td>
+                <td style="text-align:center;">1 台</td>
+                <td style="text-align:center;">25,000 元</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+      }
+
+      if (state.consumableType === 'welding') {
+        return `
+          <div class="section-title ${accentClass}">五、標準配件明細與手持雷射焊接／除鏽耗材單價參考表</div>
+          <table class="contract-table">
+            <thead>
+              <tr>
+                <th colspan="3" style="text-align: left; padding-left: 10px;">
+                  隨附標準配件：專用雷射防護護目鏡 1 副、專用紫銅噴嘴組、原廠保護鏡片組
+                </th>
+              </tr>
+              <tr>
+                <th style="width: 38%; background: #e2e8f0; color: #0f172a;">耗材備品名稱</th>
+                <th style="width: 28%; background: #e2e8f0; color: #0f172a;">計價單位</th>
+                <th style="width: 34%; background: #e2e8f0; color: #0f172a;">參考單價（未稅 NTD）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align:center; font-weight:700;">保護鏡片（焊接 / 除鏽槍頭專用）</td>
+                <td style="text-align:center;">1 片</td>
+                <td style="text-align:center;">250 元</td>
+              </tr>
+              <tr>
+                <td style="text-align:center; font-weight:700;">紫銅焊接／送絲導引銅嘴</td>
+                <td style="text-align:center;">1 顆</td>
+                <td style="text-align:center;">200 元</td>
+              </tr>
+              <tr>
+                <td style="text-align:center; font-weight:700;">聚焦鏡片 ／ 準直鏡片組</td>
+                <td style="text-align:center;">1 組</td>
+                <td style="text-align:center;">4,500 元</td>
+              </tr>
+              <tr>
+                <td style="text-align:center; font-weight:700;">送絲機導絲軟管（3米 / 5米）</td>
+                <td style="text-align:center;">1 條</td>
+                <td style="text-align:center;">800 元</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+      }
+
+      return `
+        <div class="section-title ${accentClass}">五、標準配件明細與耗材備品單價參考表</div>
+        <table class="contract-table">
+          <thead>
+            <tr>
+              <th colspan="3" style="text-align: left; padding-left: 10px;">
+                隨附標準配件：銅嘴 12 顆、陶瓷環 5 顆、安全保護鏡片 30 片（折床設備則隨附標準隨機工具箱）
+              </th>
+            </tr>
+            <tr>
+              <th style="width: 38%; background: #e2e8f0; color: #0f172a;">耗材備品名稱</th>
+              <th style="width: 28%; background: #e2e8f0; color: #0f172a;">計價單位 / 數量</th>
+              <th style="width: 34%; background: #e2e8f0; color: #0f172a;">規格單價（未稅 NTD）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:center; font-weight:700;">銅嘴</td>
+              <td style="text-align:center;">1 顆</td>
+              <td style="text-align:center;">單噴 ／ 雙噴 350 元</td>
+            </tr>
+            <tr>
+              <td style="text-align:center; font-weight:700;">陶瓷環</td>
+              <td style="text-align:center;">1 顆</td>
+              <td style="text-align:center;">700 元</td>
+            </tr>
+            <tr>
+              <td style="text-align:center; font-weight:700;">保護鏡片</td>
+              <td style="text-align:center;">1 片</td>
+              <td style="text-align:center;">350 元</td>
+            </tr>
+            <tr>
+              <td style="text-align:center; font-weight:700;">準直鏡片</td>
+              <td style="text-align:center;">1 組 2 片</td>
+              <td style="text-align:center;">26,000 元</td>
+            </tr>
+            <tr>
+              <td style="text-align:center; font-weight:700;">聚焦鏡片</td>
+              <td style="text-align:center;">1 組 2 片</td>
+              <td style="text-align:center;">26,000 元</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAll(explicitTaxedTotal) {
+      const seller = SELLERS[state.sellerId];
+      const accentClass = state.activeTab === 'precision' ? 'precision-accent' : '';
+      const sellerAddress = document.getElementById('seller-address-select').value;
+      const docType = document.getElementById('doc-type-select').value;
+      const contractDate = document.getElementById('contract-date').value;
+      const salesName = document.getElementById('sales-name').value;
+      const salesPhone = document.getElementById('sales-phone').value;
+
+      const includeProductDm = document.getElementById('include-product-dm').checked;
+      const includeBrandDm = document.getElementById('include-brand-dm').checked;
+      const totalPages = 3 + (includeProductDm ? 1 : 0) + (includeBrandDm ? 1 : 0);
+
+      const buyerCompany = document.getElementById('buyer-company').value;
+      const buyerTaxId = document.getElementById('buyer-taxid').value;
+      const buyerContact = document.getElementById('buyer-contact').value;
+      const buyerMobile = document.getElementById('buyer-mobile').value;
+      const buyerTel = document.getElementById('buyer-tel').value;
+      const buyerFax = document.getElementById('buyer-fax').value;
+      const buyerAddress = document.getElementById('buyer-address').value;
+
+      const machineName = document.getElementById('machine-name').value;
+      const machineModel = document.getElementById('machine-model').value;
+      const mainUntaxed = Number(document.getElementById('untaxed-price-input').value) || 0;
+
+      const addonsUntaxed = state.lineItems.reduce((sum, li) => sum + ((Number(li.price) || 0) * (Number(li.qty) || 1)), 0);
+      const untaxedTotal = mainUntaxed + addonsUntaxed;
+      let grandTotal = explicitTaxedTotal !== undefined
+        ? Number(explicitTaxedTotal)
+        : (Number(document.getElementById('taxed-total-input').value) || Math.round(untaxedTotal * 1.05));
+      const taxAmount = grandTotal - untaxedTotal;
+
+      document.getElementById('summary-untaxed').textContent = '$' + formatNum(untaxedTotal);
+      document.getElementById('summary-tax').textContent = '$' + formatNum(taxAmount);
+      document.getElementById('summary-total').textContent = '$' + formatNum(grandTotal);
+
+      const payPlan = document.getElementById('payment-plan').value;
+      let paymentContractHtml = '';
+      let paymentSidebarHtml = '';
+
+      if (payPlan === '40-50-10') {
+        const p1 = Math.round(grandTotal * 0.4);
+        const p2 = Math.round(grandTotal * 0.5);
+        const p3 = grandTotal - p1 - p2;
+        paymentContractHtml = `
+          <div>1. 簽約付含稅價四成訂金（訂單才成立）：<strong>$${formatNum(p1)}</strong></div>
+          <div>2. 機器運抵貴司工廠收五成現金票款項：<strong>$${formatNum(p2)}</strong></div>
+          <div>3. 裝機驗收完成後 30 天內結清一成尾款：<strong>$${formatNum(p3)}</strong></div>
+        `;
+        paymentSidebarHtml = `
+          <div>• 簽約 4 成訂金：<strong>$${formatNum(p1)}</strong></div>
+          <div>• 到廠 5 成款項：<strong>$${formatNum(p2)}</strong></div>
+          <div>• 驗收 30 天內 1 成尾款：<strong>$${formatNum(p3)}</strong></div>
+        `;
+      } else if (payPlan === '50-50-7d') {
+        const p1 = Math.round(grandTotal * 0.5);
+        const p2 = grandTotal - p1;
+        paymentContractHtml = `
+          <div>1. 簽約付含稅價五成訂金（訂單才成立）：<strong>$${formatNum(p1)}</strong></div>
+          <div>2. 交機完成後開立 7 天內票期結清五成尾款：<strong>$${formatNum(p2)}</strong></div>
+        `;
+        paymentSidebarHtml = `
+          <div>• 簽約 5 成訂金：<strong>$${formatNum(p1)}</strong></div>
+          <div>• 交機 7 天內票期 5 成尾款：<strong>$${formatNum(p2)}</strong></div>
+        `;
+      } else {
+        const r1 = Number(document.getElementById('pay-p1').value) || 0;
+        const r2 = Number(document.getElementById('pay-p2').value) || 0;
+        const r3 = Number(document.getElementById('pay-p3').value) || 0;
+        const p1 = Math.round(grandTotal * (r1 / 100));
+        const p2 = Math.round(grandTotal * (r2 / 100));
+        const p3 = grandTotal - p1 - p2;
+        paymentContractHtml = `
+          <div>1. 簽約付含稅價 ${r1}% 訂金（訂單才成立）：<strong>$${formatNum(p1)}</strong></div>
+          <div>2. 機器運抵貴司工廠收 ${r2}% 現金票款項：<strong>$${formatNum(p2)}</strong></div>
+          ${r3 > 0 ? `<div>3. 裝機驗收完成後 30 天內結清 ${r3}% 尾款：<strong>$${formatNum(p3)}</strong></div>` : ''}
+        `;
+        paymentSidebarHtml = `
+          <div>• 第 1 期 (${r1}%)：<strong>$${formatNum(p1)}</strong></div>
+          <div>• 第 2 期 (${r2}%)：<strong>$${formatNum(p2)}</strong></div>
+          ${r3 > 0 ? `<div>• 第 3 期 (${r3}%)：<strong>$${formatNum(p3)}</strong></div>` : ''}
+        `;
+      }
+      document.getElementById('payment-preview-box').innerHTML = paymentSidebarHtml;
+
+      const delSelect = document.getElementById('delivery-days').value;
+      const deliveryDays = delSelect === 'custom'
+        ? document.getElementById('custom-delivery-text').value
+        : delSelect;
+
+      let rowIdx = 1;
+      let orderRowsHtml = `
+        <tr>
+          <td style="text-align:center; font-weight:700;">${rowIdx++}</td>
+          <td style="font-weight:700;">${escapeHtml(machineName)}</td>
+          <td style="text-align:center; font-weight:700;">${escapeHtml(machineModel)}</td>
+          <td style="text-align:center;">1</td>
+          <td style="text-align:right; font-weight:700;">${formatNum(mainUntaxed)}</td>
+          <td style="text-align:right; font-weight:700;">${formatNum(mainUntaxed)}</td>
+        </tr>
+      `;
+
+      state.lineItems.forEach(item => {
+        const qty = Number(item.qty) || 1;
+        const unitP = Number(item.price) || 0;
+        const subP = unitP * qty;
+        const isFree = subP === 0;
+        orderRowsHtml += `
+          <tr>
+            <td style="text-align:center; font-weight:700;">${rowIdx++}</td>
+            <td style="font-weight:700;">${escapeHtml(item.name)}</td>
+            <td style="text-align:center;">${escapeHtml(item.spec)}</td>
+            <td style="text-align:center;">${qty}</td>
+            <td style="text-align:right;">${formatNum(unitP)}</td>
+            <td style="text-align:right; font-weight:700; ${isFree ? 'color:#047857;' : ''}">${isFree ? '優惠贈送' : formatNum(subP)}</td>
+          </tr>
+        `;
+      });
+
+      const capHeadHtml = state.capHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('');
+      const capBodyHtml = state.capabilities.map(row => `
+        <tr>
+          ${row.map((cell, idx) => `<td style="${idx === 0 ? 'text-align:center; font-weight:700; background:#f8fafc;' : 'text-align:center;'}">${escapeHtml(cell)}</td>`).join('')}
+        </tr>
+      `).join('');
+
+      const specRowsHtml = state.specs.map((s, idx) => `
+        <tr>
+          <td style="text-align:center; width: 42px; font-weight:700; background:#f8fafc;">${idx + 1}</td>
+          <td>${escapeHtml(s)}</td>
+        </tr>
+      `).join('');
+
+      let computerTableHtml = '';
+      if (state.computerSpecs && state.computerSpecs.rows) {
+        computerTableHtml = `
+          <div class="section-title ${accentClass}">${escapeHtml(state.computerSpecs.title)}</div>
+          <table class="contract-table">
+            <thead>
+              <tr>
+                <th style="width: 28%;">電腦與系統項目</th>
+                <th style="width: 72%;">配備規格詳細說明</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.computerSpecs.rows.map(r => `
+                <tr>
+                  <td class="sub-header" style="text-align:center;">${escapeHtml(r[0])}</td>
+                  <td>${escapeHtml(r[1])}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const siteLines = document.getElementById('site-notes').value
+        .split('\n')
+        .filter(l => l.trim() !== '')
+        .map(l => `<div>${escapeHtml(l)}</div>`)
+        .join('');
+
+      const showStamp = document.getElementById('stamp-visible').checked;
+      const stampHtml = showStamp
+        ? renderRealisticOfficialStampSvg(seller)
+        : `<div style="height:135px; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:8.5pt;">（預留實體用印處）</div>`;
+
+      let currentPageNum = 4;
+      let productDmPageHtml = '';
+      if (includeProductDm) {
+        productDmPageHtml = renderProductDmAppendixPage(
+          seller, sellerAddress, docType, contractDate, salesName, salesPhone, machineModel, currentPageNum, totalPages
+        );
+        currentPageNum++;
+      }
+
+      let brandDmPageHtml = '';
+      if (includeBrandDm) {
+        brandDmPageHtml = renderBrandAndServiceDmPage(
+          seller, sellerAddress, docType, contractDate, salesName, salesPhone, machineModel, currentPageNum, totalPages
+        );
+      }
+
+      document.getElementById('contract-preview-container').innerHTML = `
+        <!-- ==================== PAGE 1 ==================== -->
+        <div class="a4-sheet">
+          <div class="sheet-body">
+            ${renderMastheadHtml(seller, sellerAddress, docType, contractDate, salesName, salesPhone, `PAGE 1 / ${totalPages}`)}
+
+            <table class="contract-table">
+              <thead>
+                <tr>
+                  <th colspan="4" class="sub-header" style="background:#e2e8f0; color:#0f172a; text-align:left; padding-left:10px;">買方（訂購客戶）基本資料</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="sub-header" style="width: 15%; text-align:center;">買方公司</td>
+                  <td style="width: 40%; font-weight: 700;">${escapeHtml(buyerCompany)}</td>
+                  <td class="sub-header" style="width: 15%; text-align:center;">統一編號</td>
+                  <td style="width: 30%; font-weight: 700;">${escapeHtml(buyerTaxId)}</td>
+                </tr>
+                <tr>
+                  <td class="sub-header" style="text-align:center;">聯絡人</td>
+                  <td>${escapeHtml(buyerContact)}</td>
+                  <td class="sub-header" style="text-align:center;">行動電話</td>
+                  <td>${escapeHtml(buyerMobile)}</td>
+                </tr>
+                <tr>
+                  <td class="sub-header" style="text-align:center;">公司電話</td>
+                  <td>${escapeHtml(buyerTel)}</td>
+                  <td class="sub-header" style="text-align:center;">傳真</td>
+                  <td>${escapeHtml(buyerFax)}</td>
+                </tr>
+                <tr>
+                  <td class="sub-header" style="text-align:center;">交機/公司地址</td>
+                  <td colspan="3">${escapeHtml(buyerAddress)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="section-title ${accentClass}">一、訂購設備品項與金額明細表</div>
+            <table class="contract-table">
+              <thead>
+                <tr>
+                  <th style="width: 7%;">序號</th>
+                  <th style="width: 35%;">品名</th>
+                  <th style="width: 26%;">型號 ／ 規格</th>
+                  <th style="width: 7%;">數量</th>
+                  <th style="width: 12.5%;">單價 (未稅)</th>
+                  <th style="width: 12.5%;">小計 (未稅)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${orderRowsHtml}
+                <tr>
+                  <td colspan="4" rowspan="3" class="sub-header" style="text-align:center; font-size:9.2pt;">合約金額彙總（新台幣 NTD）</td>
+                  <td class="sub-header" style="text-align:center;">未稅價</td>
+                  <td style="text-align:right; font-weight:800;">$${formatNum(untaxedTotal)}</td>
+                </tr>
+                <tr>
+                  <td class="sub-header" style="text-align:center;">5% 營業稅</td>
+                  <td style="text-align:right; font-weight:700;">$${formatNum(taxAmount)}</td>
+                </tr>
+                <tr>
+                  <td class="sub-header" style="text-align:center; background:#fff7ed; color:#c2410c;">含稅總價</td>
+                  <td style="text-align:right; font-weight:900; font-size:10.2pt; background:#fff7ed; color:#c2410c;">$${formatNum(grandTotal)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="section-title ${accentClass}">二、${escapeHtml(state.capTitle)}</div>
+            <table class="contract-table">
+              <thead>
+                <tr>${capHeadHtml}</tr>
+              </thead>
+              <tbody>
+                ${capBodyHtml}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sheet-footer">
+            <span>宙斯雷射 ZEUS LASER（開票：${escapeHtml(seller.name)}）— ${escapeHtml(docType)}</span>
+            <span>PAGE: 1 / ${totalPages}</span>
+          </div>
+        </div>
+
+        <!-- ==================== PAGE 2 ==================== -->
+        <div class="a4-sheet">
+          <div class="sheet-body">
+            ${renderMastheadHtml(seller, sellerAddress, docType, contractDate, salesName, salesPhone, `PAGE 2 / ${totalPages}`)}
+
+            <div class="section-title ${accentClass}">三、標準規格與核心零組件配置明細表</div>
+            <table class="contract-table">
+              <thead>
+                <tr>
+                  <th style="width: 15%;">項目分類</th>
+                  <th style="width: 8%;">項次</th>
+                  <th style="width: 77%;">核心零組件與配置說明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td rowspan="${state.specs.length + 1}" class="sub-header" style="text-align:center; font-size:9.2pt;">標準<br/>規格<br/>配置</td>
+                  <td style="text-align:center; font-weight:700; background:#e2e8f0;">#</td>
+                  <td style="font-weight:700; background:#e2e8f0;">設備主要配置與技術規範</td>
+                </tr>
+                ${specRowsHtml}
+                <tr>
+                  <td class="sub-header" style="text-align:center; font-size:9.2pt;">安裝場地<br/>注意事項</td>
+                  <td colspan="2" style="line-height: 1.48; padding: 5px 8px;">${siteLines}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            ${computerTableHtml}
+
+            <div class="avoid-break">
+              <div class="section-title ${accentClass}">四、付款方式、匯款資訊與交貨保固條款</div>
+              <table class="contract-table">
+                <tr>
+                  <td style="width: 62%; vertical-align: top; padding: 6px 8px; line-height: 1.5;">
+                    <div style="font-weight: 800; margin-bottom: 2px;">*付款方式與分期金額明細：</div>
+                    ${paymentContractHtml}
+                    <div style="margin-top: 5px; padding-top: 5px; border-top: 1px dashed #94a3b8;">
+                      <div style="font-weight: 800;">賣方指定匯款資訊（開票主體：${escapeHtml(seller.name)}）：</div>
+                      <div>銀行分行：<strong>${escapeHtml(seller.bank)}</strong></div>
+                      <div>匯款帳號：<strong>${escapeHtml(seller.account)}</strong> ／ 戶名：<strong>${escapeHtml(seller.accountName)}</strong></div>
+                    </div>
+                  </td>
+                  <td style="width: 38%; vertical-align: middle; padding: 0;">
+                    <table style="width: 100%; border-collapse: collapse; height: 100%;">
+                      <tr>
+                        <td style="border-bottom: 1px solid #334155; border-right: 1px solid #334155; padding: 6px; font-weight: 700; background: #f8fafc; width: 42%;">未稅價</td>
+                        <td style="border-bottom: 1px solid #334155; padding: 6px; text-align: right; font-weight: 800;">$${formatNum(untaxedTotal)}</td>
+                      </tr>
+                      <tr>
+                        <td style="border-bottom: 1px solid #334155; border-right: 1px solid #334155; padding: 6px; font-weight: 700; background: #f8fafc;">5% 營業稅</td>
+                        <td style="border-bottom: 1px solid #334155; padding: 6px; text-align: right; font-weight: 700;">$${formatNum(taxAmount)}</td>
+                      </tr>
+                      <tr>
+                        <td style="border-right: 1px solid #334155; padding: 7px 6px; font-weight: 900; background: #fff7ed; color:#c2410c;">含稅總價</td>
+                        <td style="padding: 7px 6px; text-align: right; font-weight: 900; font-size: 10.2pt; background: #fff7ed; color: #c2410c;">$${formatNum(grandTotal)}</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <div style="border: 1.5px solid #334155; background: #f8fafc; padding: 7px 9px; font-size: 8.4pt; line-height: 1.48;">
+                <div style="font-weight: 800; margin-bottom: 2px;">合約備註與動產附條件買賣條款：</div>
+                <div><strong>*交貨期間：</strong>訂單成立（訂金入帳）後 <strong>${escapeHtml(deliveryDays)}</strong>；由賣方安排專車交機安裝定位及操作教育訓練。</div>
+                <div><strong>*保固方式：</strong>機器機電及硬體正常使用下擁有<strong>壹年免費保固與維修服務</strong>，但耗材（水冷機泵浦、銅嘴、陶瓷環、準直鏡片、聚焦鏡片、保護鏡片、滑塊等）、人為因素毀損、天災等不可抗力之因素，恕不在保固範圍之內。機器安裝定位後，如需搬遷或移機費用另計。</div>
+                <div><strong>*動產附條件買賣約定：</strong>買方尚未全額付清本合約價金前，本標的物（機器設備）之所有權仍屬賣方所有；若買方逾期未付清款項或票據未兌現，賣方得不經催告逕行取回標的物，已收款項充作設備折舊及損害賠償。</div>
+                <div><strong>*E. &amp; O.E.：</strong>因設備研發持續升級，外型及參數若有微調，恕不另行通知。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sheet-footer">
+            <span>宙斯雷射 ZEUS LASER（開票：${escapeHtml(seller.name)}）— ${escapeHtml(docType)}</span>
+            <span>PAGE: 2 / ${totalPages}</span>
+          </div>
+        </div>
+
+        <!-- ==================== PAGE 3 ==================== -->
+        <div class="a4-sheet">
+          <div class="sheet-body">
+            ${renderMastheadHtml(seller, sellerAddress, docType, contractDate, salesName, salesPhone, `PAGE 3 / ${totalPages}`)}
+
+            ${renderPage3ConsumablesHtml(accentClass)}
+
+            <div class="avoid-break" style="margin-top: 12px;">
+              <div class="section-title ${accentClass}">六、買賣雙方用印簽章確認</div>
+              <table class="contract-table">
+                <thead>
+                  <tr>
+                    <th style="width: 50%;">賣方立合約書人（開票公司用印）</th>
+                    <th style="width: 50%;">買方立合約書人（公司／負責人簽章）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="padding: 11px; vertical-align: top; height: 220px; position: relative;">
+                      <div style="font-size: 9.8pt; font-weight: 800; margin-bottom: 3px;">宙斯雷射 ZEUS LASER — ${escapeHtml(seller.name)}</div>
+                      <div style="font-size: 8.4pt; color: #334155; line-height: 1.45;">
+                        統一編號：${escapeHtml(seller.taxId)} ｜ 負責人：${escapeHtml(seller.owner)}<br/>
+                        發票章登記地址：${escapeHtml(seller.stampFullAddress)}<br/>
+                        接洽業務：${escapeHtml(salesName)}（${escapeHtml(salesPhone)}）
+                      </div>
+                      <div style="text-align: right; padding-right: 4px; margin-top: 4px;">
+                        ${stampHtml}
+                      </div>
+                    </td>
+                    <td style="padding: 11px; vertical-align: top; height: 220px;">
+                      <div style="font-size: 9pt; line-height: 1.55; margin-bottom: 80px;">
+                        <div><strong>買方公司：</strong>${escapeHtml(buyerCompany)}</div>
+                        <div><strong>統一編號：</strong>${escapeHtml(buyerTaxId)}</div>
+                        <div><strong>聯絡人／簽署人：</strong>${escapeHtml(buyerContact)}</div>
+                      </div>
+                      <div style="border-top: 1px dashed #64748b; padding-top: 6px; font-size: 9pt;">
+                        <div style="font-weight: 700; margin-bottom: 14px;">買方簽名／蓋章：</div>
+                        <div style="text-align: right; color: #475569;">簽署日期：2026 年 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 月 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 日</div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sheet-footer">
+            <span>宙斯雷射 ZEUS LASER（開票：${escapeHtml(seller.name)}）— ${escapeHtml(docType)}</span>
+            <span>PAGE: 3 / ${totalPages}</span>
+          </div>
+        </div>
+
+        <!-- ==================== PAGE 4 & 5: 官方 DM 技術介紹與售後服務保證附錄頁 ==================== -->
+        ${productDmPageHtml}
+        ${brandDmPageHtml}
+      `;
+
+      requestAnimationFrame(fitPreviewScale);
+    }
+
+    window.addEventListener('resize', fitPreviewScale);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedTemplates();
+      selectSeller('zeus');
+      switchCategoryTab('sheet');
+    });
+  </script>
+</body>
+</html>
