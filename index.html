@@ -35,33 +35,38 @@
       transition: transform 0.12s ease-out;
     }
 
-    /* A4 紙張預覽與列印樣式 */
+    /* A4 紙張預覽與輸出樣式（精準鎖定 210mm x 297mm） */
     .a4-sheet {
       width: 210mm;
+      height: 297mm;
       min-height: 297mm;
+      max-height: 297mm;
       background: #ffffff;
       margin: 0 auto 20px auto;
-      padding: 11mm 13mm 11mm 13mm;
+      padding: 10.5mm 12.5mm 10mm 12.5mm;
       box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.14), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
       color: #111827;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
     }
 
     .sheet-body {
       flex: 1 1 auto;
+      overflow: hidden;
     }
 
     .sheet-footer {
-      margin-top: 8px;
+      flex-shrink: 0;
+      margin-top: 6px;
       padding-top: 4px;
       border-top: 1px solid #94a3b8;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 8.5pt;
+      font-size: 8.3pt;
       color: #475569;
     }
 
@@ -70,15 +75,15 @@
       width: 100%;
       border-collapse: collapse;
       border: 1.5px solid #1e293b;
-      font-size: 8.7pt;
-      line-height: 1.38;
-      margin-bottom: 8px;
+      font-size: 8.5pt;
+      line-height: 1.35;
+      margin-bottom: 7px;
     }
 
     .contract-table th,
     .contract-table td {
       border: 1px solid #334155;
-      padding: 4.5px 6.5px;
+      padding: 4px 6px;
       vertical-align: middle;
     }
 
@@ -102,20 +107,20 @@
     .dm-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 8.2pt;
-      line-height: 1.34;
+      font-size: 8pt;
+      line-height: 1.3;
       border: 1px solid #cbd5e1;
     }
     .dm-table th {
       background-color: #A31D24;
       color: #ffffff;
       font-weight: 700;
-      padding: 4.5px 6px;
+      padding: 4px 6px;
       text-align: left;
       border: 1px solid #881319;
     }
     .dm-table td {
-      padding: 3.5px 6px;
+      padding: 3px 6px;
       border-bottom: 1px solid #e2e8f0;
       border-right: 1px solid #e2e8f0;
       color: #1e293b;
@@ -134,13 +139,13 @@
     }
 
     .section-title {
-      font-size: 10.2pt;
+      font-size: 10pt;
       font-weight: 800;
       color: #0f172a;
       border-left: 4px solid #A31D24;
       padding-left: 8px;
-      margin: 10px 0 5px 0;
-      line-height: 1.25;
+      margin: 8px 0 4px 0;
+      line-height: 1.22;
       break-after: avoid;
       page-break-after: avoid;
     }
@@ -153,7 +158,7 @@
       background-color: #A31D24;
       color: #ffffff;
       font-weight: 800;
-      font-size: 8.5pt;
+      font-size: 8.3pt;
       padding: 2px 8px;
       display: inline-block;
       letter-spacing: 0.5px;
@@ -184,11 +189,11 @@
       scrollbar-width: none;
     }
 
-    /* 列印 / 輸出標準 A4 PDF 專用樣式 */
+    /* 列印 / 瀏覽器原生另存 PDF 專用樣式（精準單頁零空白） */
     @media print {
       @page {
         size: A4 portrait;
-        margin: 10mm;
+        margin: 0;
       }
       html, body {
         width: 210mm;
@@ -210,7 +215,7 @@
       }
       #preview-pane {
         display: block !important;
-        width: 100% !important;
+        width: 210mm !important;
         max-width: none !important;
         height: auto !important;
         padding: 0 !important;
@@ -220,21 +225,25 @@
       }
       #preview-scale-outer {
         display: block !important;
+        width: 210mm !important;
         height: auto !important;
         overflow: visible !important;
       }
       #contract-preview-container {
-        width: 100% !important;
+        width: 210mm !important;
         transform: none !important;
       }
       .a4-sheet {
-        width: 100% !important;
-        min-height: 277mm !important;
+        width: 210mm !important;
+        height: 296.5mm !important;
+        min-height: 296.5mm !important;
+        max-height: 296.5mm !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 10.5mm 12.5mm 10mm 12.5mm !important;
         box-shadow: none !important;
         border: none !important;
         transform: none !important;
+        overflow: hidden !important;
         break-after: page;
         page-break-after: always;
       }
@@ -246,6 +255,14 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- LINE 內建瀏覽器相容性提醒橫幅 -->
+  <div id="line-browser-banner" class="no-print hidden bg-amber-500 text-zinc-950 px-4 py-2 text-xs font-bold flex flex-wrap items-center justify-between gap-2 border-b border-amber-600">
+    <span>偵測到您正在使用 LINE 內建瀏覽器：若下載 PDF 受限，建議點選右上角「以其他應用程式開啟」改用 Safari / Chrome 操作。</span>
+    <button type="button" onclick="openExternalBrowserGuide()" class="px-2.5 py-1 rounded bg-zinc-950 text-white text-[11px] font-black shrink-0">
+      用外部瀏覽器開啟
+    </button>
+  </div>
 
   <!-- 頂部功能操作列與 7 大獨立設備頁籤導覽 -->
   <header class="no-print sticky top-0 z-40 bg-zinc-950 text-white shadow-md border-b border-zinc-800">
@@ -404,7 +421,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">報價 / 合約日期</label>
-            <input type="text" id="contract-date" value="2026/12/07" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold focus:border-[#A31D24] focus:outline-none" />
+            <input type="text" id="contract-date" value="2026/12/08" oninput="renderAll()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold focus:border-[#A31D24] focus:outline-none" />
           </div>
         </div>
 
@@ -1142,7 +1159,7 @@
         specs: [
           '加工範圍：12000 × 2500 mm（長度 / 寬度可依需求客製化擴展）',
           '運動性能：X/Y 軸定位精度 ±0.05mm ｜ 重複定位精度 ±0.03mm ｜ 加速度 1.5G',
-          '機台結構：強化型焊接機台經高溫回火與振動時效處理，結合中空機台與無骨架工作台設計',
+          '機台結構：強化型焊接機台經高溫回火與振動時效處理，結合中空機台結構與無骨架工作台設計',
           '除塵環保：分時、分區、分段智慧強力除塵裝置，實現綠色環保生產',
           '切割機能：柏楚總線控制系統 ＋ 雙冷卻防撞切割頭（可選配 0°–45° 坡口切割一次成型）'
         ],
@@ -1789,7 +1806,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3800);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
     }
 
     function openModal(id) {
@@ -1798,6 +1815,30 @@
 
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
+    }
+
+    function isLineInAppBrowser() {
+      return /Line\//i.test(navigator.userAgent || '');
+    }
+
+    function isMobileViewport() {
+      return window.innerWidth < 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+    }
+
+    function initBrowserCompatibilityBanner() {
+      if (isLineInAppBrowser()) {
+        const banner = document.getElementById('line-browser-banner');
+        if (banner) banner.classList.remove('hidden');
+      }
+    }
+
+    function openExternalBrowserGuide() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('openExternalBrowser', '1');
+        window.open(url.toString(), '_blank', 'noopener,noreferrer');
+      } catch (e) {}
+      showToast('請點選畫面右上角「⋯」或「以其他應用程式開啟」，改用 Safari / Chrome 開啟。');
     }
 
     function toggleMobileEditor() {
@@ -1905,19 +1946,19 @@ ${giftLines ? '■ 配套／贈品明細：\n' + giftLines + '\n' : ''}
 ${capSummary}
 
 【金額彙總】
-• 未稅總價：NT$ ${formatNum(untaxedTotal)} 元
-• 5% 營業稅：NT$ ${formatNum(taxAmount)} 元
-• 含稅總價：NT$ ${formatNum(grandTotal)} 元
+- 未稅總價：NT$ ${formatNum(untaxedTotal)} 元
+- 5% 營業稅：NT$ ${formatNum(taxAmount)} 元
+- 含稅總價：NT$ ${formatNum(grandTotal)} 元
 
 【付款條件與交期】
-• 交貨期間：訂單成立後 ${deliveryDays}
+- 交貨期間：訂單成立後 ${deliveryDays}
 ${payLines}
 
 【開票與匯款資訊】
-• 開票公司：${seller.name}（統編：${seller.taxId}）
-• 指定銀行：${seller.bank}
-• 匯款帳號：${seller.account}
-• 接洽業務：${salesName}（${salesPhone}）`;
+- 開票公司：${seller.name}（統編：${seller.taxId}）
+- 指定銀行：${seller.bank}
+- 匯款帳號：${seller.account}
+- 接洽業務：${salesName}（${salesPhone}）`;
     }
 
     function openLineShareModal() {
@@ -1961,7 +2002,7 @@ ${payLines}
     }
 
     // =========================================================================
-    // 將高清晰藍印發票章 SVG 轉為高解析度 PNG DataURL（供 Word 與 PDF 完美嵌入）
+    // 將高清晰藍印發票章 SVG 轉為高解析度 PNG DataURL（供 Word 完美嵌入）
     // =========================================================================
     function renderStampPngDataUrl(seller) {
       return new Promise(resolve => {
@@ -2333,68 +2374,111 @@ ${payLines}
     }
 
     // =========================================================================
-    // 實用功能三：一鍵下載 A4 合約書 PDF（html2pdf.js 高解析度渲染）
+    // 實用功能三：逐頁離屏渲染 A4 PDF（整合 iPhone Safari 與 LINE 內建瀏覽器優化）
     // =========================================================================
     async function downloadA4Pdf() {
       if (typeof html2pdf === 'undefined') {
-        showToast('PDF 引擎載入中，請稍候或改用「列印 / 另存 PDF」按鈕！');
-        window.print();
+        showToast('PDF 引擎載入中，請稍候再試！');
         return;
       }
 
       const btn = document.getElementById('btn-export-pdf');
       const origHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<span>正在產生 A4 PDF...</span>';
+      btn.innerHTML = '<span>正在產生無空白 A4 PDF...</span>';
 
-      const outer = document.getElementById('preview-scale-outer');
-      const container = document.getElementById('contract-preview-container');
-      const prevTransform = container.style.transform;
-      const prevOuterHeight = outer.style.height;
+      const sandbox = document.createElement('div');
+      sandbox.style.position = 'fixed';
+      sandbox.style.left = '-10000px';
+      sandbox.style.top = '0';
+      sandbox.style.width = '210mm';
+      sandbox.style.background = '#ffffff';
+      sandbox.style.zIndex = '-1';
+      document.body.appendChild(sandbox);
 
-      // 暫時還原 100% 原始尺寸與消除陰影，確保 PDF 精準對齊 A4 邊界
-      container.style.transform = 'none';
-      outer.style.height = 'auto';
-
-      const sheets = container.querySelectorAll('.a4-sheet');
-      sheets.forEach(s => {
-        s.style.boxShadow = 'none';
-        s.style.marginBottom = '0';
-      });
-
-      const buyerCompany = (document.getElementById('buyer-company').value.trim() || '客戶').replace(/[\\/:*?"<>|]/g, '');
-      const docType = document.getElementById('doc-type-select').value || '報價合約書';
-      const contractDate = (document.getElementById('contract-date').value || '').replace(/\//g, '');
-      const filename = `宙斯雷射_${docType}_${buyerCompany}_${contractDate}.pdf`;
-
-      const opt = {
-        margin: 0,
-        filename: filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          letterRendering: true,
-          scrollY: 0
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'], after: '.a4-sheet' }
-      };
+      const mobileMode = isMobileViewport();
+      const canvasScale = mobileMode ? 1.5 : 2;
+      const imgQuality = mobileMode ? 0.92 : 0.98;
 
       try {
-        await html2pdf().set(opt).from(container).save();
-        showToast(`已成功下載 PDF（${filename}）！`);
+        const sourceSheets = Array.from(document.querySelectorAll('#contract-preview-container .a4-sheet'));
+        if (!sourceSheets.length) throw new Error('找不到合約頁面');
+
+        const buyerCompany = (document.getElementById('buyer-company').value.trim() || '客戶').replace(/[\\/:*?"<>|]/g, '');
+        const docType = document.getElementById('doc-type-select').value || '報價合約書';
+        const contractDate = (document.getElementById('contract-date').value || '').replace(/\//g, '');
+        const filename = `宙斯雷射_${docType}_${buyerCompany}_${contractDate}.pdf`;
+
+        let pdfDoc = null;
+
+        for (let i = 0; i < sourceSheets.length; i++) {
+          btn.innerHTML = `<span>正在產生第 ${i + 1} / ${sourceSheets.length} 頁...</span>`;
+          sandbox.innerHTML = '';
+
+          const clonedSheet = sourceSheets[i].cloneNode(true);
+          clonedSheet.style.width = '210mm';
+          clonedSheet.style.height = '297mm';
+          clonedSheet.style.minHeight = '297mm';
+          clonedSheet.style.maxHeight = '297mm';
+          clonedSheet.style.margin = '0';
+          clonedSheet.style.boxShadow = 'none';
+          clonedSheet.style.transform = 'none';
+          clonedSheet.style.overflow = 'hidden';
+          sandbox.appendChild(clonedSheet);
+
+          const worker = html2pdf().set({
+            margin: 0,
+            image: { type: 'jpeg', quality: imgQuality },
+            html2canvas: {
+              scale: canvasScale,
+              useCORS: true,
+              letterRendering: true,
+              scrollX: 0,
+              scrollY: 0,
+              windowWidth: 794,
+              windowHeight: 1123
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          }).from(clonedSheet);
+
+          const canvas = await worker.toCanvas().get('canvas');
+          const imgData = canvas.toDataURL('image/jpeg', imgQuality);
+
+          if (i === 0) {
+            pdfDoc = await worker.get('pdf');
+            pdfDoc.setPage(1);
+            pdfDoc.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+          } else {
+            pdfDoc.addPage('a4', 'portrait');
+            pdfDoc.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+          }
+
+          await new Promise(resolve => setTimeout(resolve, 25));
+        }
+
+        if (pdfDoc) {
+          if (isLineInAppBrowser()) {
+            const blob = pdfDoc.output('blob');
+            const blobUrl = URL.createObjectURL(blob);
+            window.open(blobUrl, '_blank');
+            showToast('LINE 內建瀏覽器已開啟 PDF 預覽；若無法存檔，請改用 Safari / 外部瀏覽器開啟！');
+          } else {
+            pdfDoc.save(filename);
+            showToast(`已成功下載無空白 A4 PDF（共 ${sourceSheets.length} 頁：${filename}）！`);
+          }
+        }
       } catch (err) {
-        showToast('已切換為系統列印模式，請選擇「另存為 PDF」！');
-        window.print();
+        console.error('PDF 匯出錯誤:', err);
+        if (isLineInAppBrowser()) {
+          showToast('LINE 內建瀏覽器記憶體或下載受限，建議點選右上角「以其他應用程式開啟」改用 Safari 匯出！');
+        } else {
+          showToast('PDF 產生發生異常，請改用「列印 / 另存 PDF」按鈕！');
+          window.print();
+        }
       } finally {
-        sheets.forEach(s => {
-          s.style.boxShadow = '';
-          s.style.marginBottom = '20px';
-        });
-        container.style.transform = prevTransform;
-        outer.style.height = prevOuterHeight;
-        fitPreviewScale();
+        if (sandbox && sandbox.parentNode) {
+          sandbox.parentNode.removeChild(sandbox);
+        }
         btn.disabled = false;
         btn.innerHTML = origHtml;
       }
@@ -2939,23 +3023,23 @@ ${payLines}
     // 頂部統一宙斯品牌刊頭
     function renderMastheadHtml(seller, sellerAddress, docType, contractDate, salesName, salesPhone, pageLabel) {
       return `
-        <div style="border-bottom: 2.5px solid #18181b; padding-bottom: 7px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;">
+        <div style="border-bottom: 2.5px solid #18181b; padding-bottom: 6px; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 11px;">
-            ${getZeusLogoSvg(40, '#000000')}
+            ${getZeusLogoSvg(38, '#000000')}
             <div>
               <div style="display: flex; align-items: baseline; gap: 8px;">
-                <span style="font-size: 16.5pt; font-weight: 900; color: #000000; letter-spacing: 1px;">宙斯雷射</span>
+                <span style="font-size: 16pt; font-weight: 900; color: #000000; letter-spacing: 1px;">宙斯雷射</span>
                 <span style="font-size: 9.5pt; font-weight: 900; color: #A31D24; letter-spacing: 2px;">ZEUS LASER</span>
               </div>
-              <div style="font-size: 8.2pt; color: #334155; margin-top: 2px; line-height: 1.4;">
+              <div style="font-size: 8.1pt; color: #334155; margin-top: 2px; line-height: 1.38;">
                 開票／簽約公司：<strong>${escapeHtml(seller.name)}</strong>（統編：${seller.taxId}）｜ 地址：${escapeHtml(sellerAddress)}<br/>
                 TEL：${seller.tel} ｜ FAX：${seller.fax} ｜ 接洽業務：${escapeHtml(salesName)}（${escapeHtml(salesPhone)}）
               </div>
             </div>
           </div>
           <div style="text-align: right; border-left: 1.5px solid #cbd5e1; padding-left: 12px; flex-shrink: 0;">
-            <div style="font-size: 17pt; font-weight: 900; color: #000000; letter-spacing: 2px; line-height: 1.1;">${escapeHtml(docType)}</div>
-            <div style="font-size: 8.5pt; color: #334155; margin-top: 3px; line-height: 1.35;">
+            <div style="font-size: 16.5pt; font-weight: 900; color: #000000; letter-spacing: 2px; line-height: 1.1;">${escapeHtml(docType)}</div>
+            <div style="font-size: 8.3pt; color: #334155; margin-top: 3px; line-height: 1.32;">
               日期：<strong>${escapeHtml(contractDate)}</strong><br/>
               頁次：${escapeHtml(pageLabel)}
             </div>
@@ -2971,7 +3055,7 @@ ${payLines}
         const mainColor = isOrange ? '#ea580c' : '#1e293b';
         const subColor = isOrange ? '#1e293b' : '#cbd5e1';
         return `
-          <svg viewBox="0 0 340 165" style="width:100%; height:148px;" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
             <rect x="6" y="135" width="328" height="10" rx="2" fill="#334155"/>
             <rect x="14" y="102" width="210" height="33" rx="2" fill="#475569"/>
             <rect x="20" y="96" width="195" height="6" fill="#94a3b8"/>
@@ -2996,7 +3080,7 @@ ${payLines}
           ? 'EG-S3015-3000W 單工作台光纖雷射切割機（凱普林 3000W / 超控系統）'
           : (dmType === 'vf60' ? 'VF-60 大幅面單平台光纖雷射切割機' : 'VF-30 高剛性單平台光纖雷射切割機');
         return `
-          <svg viewBox="0 0 340 165" style="width:100%; height:148px;" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
             <polygon points="22,112 225,138 318,95 115,72" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
             <polygon points="22,112 225,138 225,152 22,126" fill="#0f172a"/>
             <polygon points="225,138 318,95 318,108 225,152" fill="#334155"/>
@@ -3014,7 +3098,7 @@ ${payLines}
       }
       if (dmType === 'vf30h') {
         return `
-          <svg viewBox="0 0 340 165" style="width:100%; height:148px;" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
             <rect x="26" y="34" width="215" height="96" rx="4" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
             <rect x="26" y="34" width="38" height="96" fill="#0f172a"/>
             <rect x="78" y="54" width="52" height="28" rx="2" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
@@ -3029,7 +3113,7 @@ ${payLines}
       }
       if (dmType === 'vf12025') {
         return `
-          <svg viewBox="0 0 340 165" style="width:100%; height:148px;" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
             <polygon points="14,116 218,144 328,74 124,52" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
             <polygon points="14,116 218,144 218,154 14,126" fill="#1e3a8a"/>
             <polygon points="218,144 328,74 328,83 218,154" fill="#172554"/>
@@ -3045,7 +3129,7 @@ ${payLines}
       }
       if (dmType === 'welder') {
         return `
-          <svg viewBox="0 0 340 165" style="width:100%; height:148px;" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
             <rect x="28" y="38" width="96" height="106" rx="6" fill="#18181b" stroke="#09090b" stroke-width="1.6"/>
             <rect x="42" y="48" width="38" height="24" rx="2" fill="#0284c7" stroke="#94a3b8" stroke-width="1.2"/>
             <text x="76" y="106" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#ffffff">ZEUS LASER</text>
@@ -3062,7 +3146,7 @@ ${payLines}
       }
       if (dmType === 'cleaner') {
         return `
-          <svg viewBox="0 0 340 165" style="width:100%; height:148px;" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
             <rect x="44" y="34" width="116" height="114" rx="6" fill="#18181b" stroke="#09090b" stroke-width="1.8"/>
             <rect x="64" y="48" width="52" height="32" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
             <rect x="68" y="52" width="44" height="24" fill="#38bdf8"/>
@@ -3079,7 +3163,7 @@ ${payLines}
         `;
       }
       return `
-        <svg viewBox="0 0 340 165" style="width:100%; height:148px;" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 340 165" style="width:100%; height:142px;" xmlns="http://www.w3.org/2000/svg">
           <rect x="52" y="34" width="168" height="108" rx="5" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.8"/>
           <rect x="52" y="106" width="168" height="10" fill="#334155"/>
           <rect x="68" y="46" width="110" height="52" rx="2" fill="#1e293b"/>
@@ -3138,18 +3222,18 @@ ${payLines}
           '【高性價比全配核心】搭載凱普林 3000W 光纖雷射源、超控自動調焦切割頭與數控系統、埃維塔雙溫冷水機及正泰氣路控制組件。'
         ];
         extraHighlightsHtml = `
-          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-top:8px;">
-            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:5px 7px; background:#fff; border-radius:4px;">
-              <div style="font-size:8.4pt; font-weight:900; color:#A31D24;">① 高剛性管焊床身產線</div>
-              <div style="font-size:7.6pt; color:#334155; margin-top:2px;">高溫回火去應力＋五面體龍門銑床精密加工，長期高速運行零變形。</div>
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-top:6px;">
+            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:4px 6px; background:#fff; border-radius:4px;">
+              <div style="font-size:8.2pt; font-weight:900; color:#A31D24;">① 高剛性管焊床身產線</div>
+              <div style="font-size:7.4pt; color:#334155; margin-top:2px;">高溫回火去應力＋五面體龍門銑床精密加工，長期高速運行零變形。</div>
             </div>
-            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:5px 7px; background:#fff; border-radius:4px;">
-              <div style="font-size:8.4pt; font-weight:900; color:#A31D24;">② 精密機加工傳動組裝</div>
-              <div style="font-size:7.6pt; color:#334155; margin-top:2px;">25型重負荷線軌＋2M研磨斜齒排＋雷賽伺服＋新寶 SHIMPO 減速機。</div>
+            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:4px 6px; background:#fff; border-radius:4px;">
+              <div style="font-size:8.2pt; font-weight:900; color:#A31D24;">② 精密機加工傳動組裝</div>
+              <div style="font-size:7.4pt; color:#334155; margin-top:2px;">25型重負荷線軌＋2M研磨斜齒排＋雷賽伺服＋新寶 SHIMPO 減速機。</div>
             </div>
-            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:5px 7px; background:#fff; border-radius:4px;">
-              <div style="font-size:8.4pt; font-weight:900; color:#A31D24;">③ 智慧潤滑與內置電控</div>
-              <div style="font-size:7.6pt; color:#334155; margin-top:2px;">標配電動定時定量自動注油、抽屜式接料推車與內置整合電控箱。</div>
+            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:4px 6px; background:#fff; border-radius:4px;">
+              <div style="font-size:8.2pt; font-weight:900; color:#A31D24;">③ 智慧潤滑與內置電控</div>
+              <div style="font-size:7.4pt; color:#334155; margin-top:2px;">標配電動定時定量自動注油、抽屜式接料推車與內置整合電控箱。</div>
             </div>
           </div>
         `;
@@ -3173,22 +3257,22 @@ ${payLines}
           '夾頭避讓式設計：透過合理的夾頭結構避讓設計，取得最短的安全距離，最大限度提高材料利用率。'
         ];
         extraHighlightsHtml = `
-          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-top:8px;">
-            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:5px 6px; background:#fff; border-radius:4px;">
-              <div style="font-size:8.5pt; font-weight:900; color:#A31D24;">① 夾頭硬實力</div>
-              <div style="font-size:7.6pt; color:#334155; margin-top:2px;">B軸 200rpm 高速旋轉，穩定夾持不打滑。</div>
+          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-top:6px;">
+            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:4px 6px; background:#fff; border-radius:4px;">
+              <div style="font-size:8.2pt; font-weight:900; color:#A31D24;">① 夾頭硬實力</div>
+              <div style="font-size:7.4pt; color:#334155; margin-top:2px;">B軸 200rpm 高速旋轉，穩定夾持不打滑。</div>
             </div>
-            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:5px 6px; background:#fff; border-radius:4px;">
-              <div style="font-size:8.5pt; font-weight:900; color:#A31D24;">② 極短尾料 50mm</div>
-              <div style="font-size:7.6pt; color:#334155; margin-top:2px;">尾料極短化，大幅節省管材原料浪費。</div>
+            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:4px 6px; background:#fff; border-radius:4px;">
+              <div style="font-size:8.2pt; font-weight:900; color:#A31D24;">② 極短尾料 50mm</div>
+              <div style="font-size:7.4pt; color:#334155; margin-top:2px;">尾料極短化，大幅節省管材原料浪費。</div>
             </div>
-            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:5px 6px; background:#fff; border-radius:4px;">
-              <div style="font-size:8.5pt; font-weight:900; color:#A31D24;">③ 20秒快速上料</div>
-              <div style="font-size:7.6pt; color:#334155; margin-top:2px;">省力安全，顯著提高整線生產效率。</div>
+            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:4px 6px; background:#fff; border-radius:4px;">
+              <div style="font-size:8.2pt; font-weight:900; color:#A31D24;">③ 20秒快速上料</div>
+              <div style="font-size:7.4pt; color:#334155; margin-top:2px;">省力安全，顯著提高整線生產效率。</div>
             </div>
-            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:5px 6px; background:#fff; border-radius:4px;">
-              <div style="font-size:8.5pt; font-weight:900; color:#A31D24;">④ 夾頭避讓式設計</div>
-              <div style="font-size:7.6pt; color:#334155; margin-top:2px;">縮短安全盲區距離，有效降低廢料成本。</div>
+            <div style="border:1px solid #cbd5e1; border-top:3px solid #A31D24; padding:4px 6px; background:#fff; border-radius:4px;">
+              <div style="font-size:8.2pt; font-weight:900; color:#A31D24;">④ 夾頭避讓式設計</div>
+              <div style="font-size:7.4pt; color:#334155; margin-top:2px;">縮短安全盲區距離，有效降低廢料成本。</div>
             </div>
           </div>
         `;
@@ -3329,34 +3413,34 @@ ${payLines}
       `).join('');
 
       const featuresHtml = featuresList.map(f => `
-        <li style="margin-bottom: 3.5px; line-height: 1.4;">${escapeHtml(f)}</li>
+        <li style="margin-bottom: 3px; line-height: 1.38;">${escapeHtml(f)}</li>
       `).join('');
 
-      const scopeLinesHtml = scopeText.split('\n').map(l => `<div style="margin-bottom: 2.5px;">${escapeHtml(l)}</div>`).join('');
+      const scopeLinesHtml = scopeText.split('\n').map(l => `<div style="margin-bottom: 2px;">${escapeHtml(l)}</div>`).join('');
 
       return `
         <div class="a4-sheet">
           <div class="sheet-body">
             ${renderMastheadHtml(seller, sellerAddress, docType, contractDate, salesName, salesPhone, `PAGE ${pageIdx} / ${totalPages}`)}
 
-            <div style="border: 1.5px solid #cbd5e1; border-top: 4px solid #A31D24; background: #ffffff; padding: 10px 12px; margin-bottom: 8px;">
+            <div style="border: 1.5px solid #cbd5e1; border-top: 4px solid #A31D24; background: #ffffff; padding: 9px 11px; margin-bottom: 7px;">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
                 <div>
                   <div style="display: flex; align-items: center; gap: 8px;">
                     <span style="display:inline-block; width:10px; height:10px; background:#A31D24;"></span>
-                    <span style="font-size: 14.5pt; font-weight: 900; color: #A31D24; letter-spacing: 0.5px;">${escapeHtml(dmTitle)}</span>
+                    <span style="font-size: 14pt; font-weight: 900; color: #A31D24; letter-spacing: 0.5px;">${escapeHtml(dmTitle)}</span>
                   </div>
-                  <div style="font-size: 8pt; font-weight: 700; color: #64748b; margin-top: 2px;">${escapeHtml(dmSub)}</div>
+                  <div style="font-size: 7.8pt; font-weight: 700; color: #64748b; margin-top: 2px;">${escapeHtml(dmSub)}</div>
                 </div>
                 <div style="text-align: right; flex-shrink: 0;">
-                  ${getZeusLogoSvg(28, '#A31D24')}
+                  ${getZeusLogoSvg(26, '#A31D24')}
                 </div>
               </div>
 
-              <div style="display: grid; grid-template-columns: 44% 56%; gap: 10px; margin-top: 8px; align-items: center;">
-                <div style="border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; padding: 6px; text-align: center;">
+              <div style="display: grid; grid-template-columns: 44% 56%; gap: 10px; margin-top: 7px; align-items: center;">
+                <div style="border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; padding: 5px; text-align: center;">
                   ${renderDmMachineIllustration(dmType)}
-                  <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">▲ 設備外觀結構示意（實機依合約配置生產）</div>
+                  <div style="font-size: 7.3pt; color: #64748b; margin-top: 2px;">▲ 設備外觀結構示意（實機依合約配置生產）</div>
                 </div>
                 <div>
                   <table class="dm-table">
@@ -3375,42 +3459,42 @@ ${payLines}
               ${extraHighlightsHtml}
             </div>
 
-            <div style="display: grid; grid-template-columns: 42% 58%; gap: 10px; margin-bottom: 8px;">
-              <div style="border: 1px solid #cbd5e1; padding: 8px 10px; background: #f8fafc;">
-                <div class="dm-red-badge" style="margin-bottom: 6px;">【適用範圍 Scope of Application】</div>
-                <div style="font-size: 8.4pt; line-height: 1.48; color: #1e293b;">
+            <div style="display: grid; grid-template-columns: 42% 58%; gap: 10px; margin-bottom: 7px;">
+              <div style="border: 1px solid #cbd5e1; padding: 7px 9px; background: #f8fafc;">
+                <div class="dm-red-badge" style="margin-bottom: 5px;">【適用範圍 Scope of Application】</div>
+                <div style="font-size: 8.1pt; line-height: 1.44; color: #1e293b;">
                   ${scopeLinesHtml}
                 </div>
               </div>
-              <div style="border: 1px solid #cbd5e1; padding: 8px 10px; background: #ffffff;">
-                <div class="dm-red-badge" style="margin-bottom: 6px;">【產品特點 Product Features】</div>
-                <ul style="margin: 0; padding-left: 16px; font-size: 8.3pt; color: #1e293b;">
+              <div style="border: 1px solid #cbd5e1; padding: 7px 9px; background: #ffffff;">
+                <div class="dm-red-badge" style="margin-bottom: 5px;">【產品特點 Product Features】</div>
+                <ul style="margin: 0; padding-left: 16px; font-size: 8pt; color: #1e293b;">
                   ${featuresHtml}
                 </ul>
               </div>
             </div>
 
-            <div style="background: #18181b; color: #ffffff; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-              <div style="background: #A31D24; padding: 6px 12px; text-align: center; flex-shrink: 0;">
-                <div style="font-size: 10pt; font-weight: 900; letter-spacing: 1px;">切割與加工工藝</div>
-                <div style="font-size: 7.5pt; letter-spacing: 1px; opacity: 0.9;">PROCESSING CASE</div>
+            <div style="background: #18181b; color: #ffffff; padding: 7px 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <div style="background: #A31D24; padding: 5px 10px; text-align: center; flex-shrink: 0;">
+                <div style="font-size: 9.5pt; font-weight: 900; letter-spacing: 1px;">切割與加工工藝</div>
+                <div style="font-size: 7.2pt; letter-spacing: 1px; opacity: 0.9;">PROCESSING CASE</div>
               </div>
-              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex: 1; text-align: center; font-size: 8pt;">
-                <div style="background: #334155; padding: 5px; border-radius: 4px;">
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; flex: 1; text-align: center; font-size: 7.8pt;">
+                <div style="background: #334155; padding: 4px; border-radius: 4px;">
                   <div style="font-weight: 800; color: #fb923c;">高精度切縫</div>
-                  <div style="font-size: 7.4pt; color: #e2e8f0; margin-top: 2px;">斷面光滑垂直・無毛刺</div>
+                  <div style="font-size: 7.2pt; color: #e2e8f0; margin-top: 1px;">斷面光滑垂直・無毛刺</div>
                 </div>
-                <div style="background: #334155; padding: 5px; border-radius: 4px;">
+                <div style="background: #334155; padding: 4px; border-radius: 4px;">
                   <div style="font-weight: 800; color: #fb923c;">複雜輪廓成型</div>
-                  <div style="font-size: 7.4pt; color: #e2e8f0; margin-top: 2px;">異型孔位・坡口一次完成</div>
+                  <div style="font-size: 7.2pt; color: #e2e8f0; margin-top: 1px;">異型孔位・坡口一次完成</div>
                 </div>
-                <div style="background: #334155; padding: 5px; border-radius: 4px;">
+                <div style="background: #334155; padding: 4px; border-radius: 4px;">
                   <div style="font-weight: 800; color: #fb923c;">熱影響區極小</div>
-                  <div style="font-size: 7.4pt; color: #e2e8f0; margin-top: 2px;">工件零變形・免二次打磨</div>
+                  <div style="font-size: 7.2pt; color: #e2e8f0; margin-top: 1px;">工件零變形・免二次打磨</div>
                 </div>
-                <div style="background: #334155; padding: 5px; border-radius: 4px;">
+                <div style="background: #334155; padding: 4px; border-radius: 4px;">
                   <div style="font-weight: 800; color: #fb923c;">24H 連續量產</div>
-                  <div style="font-size: 7.4pt; color: #e2e8f0; margin-top: 2px;">高剛性退火床身・永不停機</div>
+                  <div style="font-size: 7.2pt; color: #e2e8f0; margin-top: 1px;">高剛性退火床身・永不停機</div>
                 </div>
               </div>
             </div>
@@ -3431,41 +3515,41 @@ ${payLines}
           <div class="sheet-body">
             ${renderMastheadHtml(seller, sellerAddress, docType, contractDate, salesName, salesPhone, `PAGE ${pageIdx} / ${totalPages}`)}
 
-            <div style="border: 1.5px solid #cbd5e1; border-top: 4px solid #A31D24; padding: 10px 12px; margin-bottom: 8px; background: #ffffff;">
-              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 8px;">
+            <div style="border: 1.5px solid #cbd5e1; border-top: 4px solid #A31D24; padding: 9px 11px; margin-bottom: 7px; background: #ffffff;">
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 7px;">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                  ${getZeusLogoSvg(32, '#18181b')}
+                  ${getZeusLogoSvg(30, '#18181b')}
                   <div>
-                    <div style="font-size: 13.5pt; font-weight: 900; color: #0f172a; letter-spacing: 1px;">宙斯文化 ENTERPRISE CULTURE</div>
-                    <div style="font-size: 8pt; color: #A31D24; font-weight: 800;">雷射的專家 永不停機 ｜ 切割 ／ 焊接 ／ 自動化 ／ 智能化</div>
+                    <div style="font-size: 13pt; font-weight: 900; color: #0f172a; letter-spacing: 1px;">宙斯文化 ENTERPRISE CULTURE</div>
+                    <div style="font-size: 7.8pt; color: #A31D24; font-weight: 800;">雷射的專家 永不停機 ｜ 切割 ／ 焊接 ／ 自動化 ／ 智能化</div>
                   </div>
                 </div>
-                <div style="text-align: right; font-size: 8pt; color: #475569; font-weight: 700;">
+                <div style="text-align: right; font-size: 7.8pt; color: #475569; font-weight: 700;">
                   打造您的事業神話<br/>ZEUS LASER TECHNOLOGY
                 </div>
               </div>
 
               <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3.5px solid #A31D24; padding: 8px; border-radius: 4px;">
-                  <div style="font-size: 10pt; font-weight: 900; color: #A31D24; margin-bottom: 4px;">● 企業精神</div>
-                  <div style="font-size: 8.6pt; font-weight: 700; color: #0f172a; line-height: 1.55;">
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3.5px solid #A31D24; padding: 7px; border-radius: 4px;">
+                  <div style="font-size: 9.5pt; font-weight: 900; color: #A31D24; margin-bottom: 3px;">● 企業精神</div>
+                  <div style="font-size: 8.4pt; font-weight: 700; color: #0f172a; line-height: 1.5;">
                     解決問題、實事求是<br/>
                     永續經營，永不停機。
                   </div>
                 </div>
 
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3.5px solid #A31D24; padding: 8px; border-radius: 4px;">
-                  <div style="font-size: 10pt; font-weight: 900; color: #A31D24; margin-bottom: 4px;">● 企業理念</div>
-                  <div style="font-size: 8.4pt; color: #1e293b; line-height: 1.55;">
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3.5px solid #A31D24; padding: 7px; border-radius: 4px;">
+                  <div style="font-size: 9.5pt; font-weight: 900; color: #A31D24; margin-bottom: 3px;">● 企業理念</div>
+                  <div style="font-size: 8.2pt; color: #1e293b; line-height: 1.5;">
                     雙贏，對得起的價格與價值<br/>
                     技術本位，專業是基本<br/>
                     服務是價值，口碑是生命。
                   </div>
                 </div>
 
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3.5px solid #A31D24; padding: 8px; border-radius: 4px;">
-                  <div style="font-size: 10pt; font-weight: 900; color: #A31D24; margin-bottom: 4px;">● 企業競爭力</div>
-                  <div style="font-size: 8pt; color: #1e293b; line-height: 1.48;">
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3.5px solid #A31D24; padding: 7px; border-radius: 4px;">
+                  <div style="font-size: 9.5pt; font-weight: 900; color: #A31D24; margin-bottom: 3px;">● 企業競爭力</div>
+                  <div style="font-size: 7.8pt; color: #1e293b; line-height: 1.44;">
                     <strong>不只是 CP 值</strong> — 耐用、實用、刀口上的精準設備。<br/>
                     <strong>完善的售後服務</strong> — 遠端服務，完善備品，永久保修。<br/>
                     <strong>實體展售網路品牌</strong> — 實體展示場區，團隊穩健，品質保證。
@@ -3474,65 +3558,65 @@ ${payLines}
               </div>
             </div>
 
-            <div style="background: #18181b; color: #ffffff; padding: 9px 12px; margin-bottom: 8px; border-left: 5px solid #A31D24; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+            <div style="background: #18181b; color: #ffffff; padding: 8px 11px; margin-bottom: 7px; border-left: 5px solid #A31D24; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
               <div>
-                <div style="font-size: 11.5pt; font-weight: 900; letter-spacing: 1px; color: #ffffff;">
-                  無限進步 勇於挑戰 <span style="font-size: 8.5pt; font-weight: 600; color: #fca5a5;">Innovation, Flexibility, Advanced Technology</span>
+                <div style="font-size: 11pt; font-weight: 900; letter-spacing: 1px; color: #ffffff;">
+                  無限進步 勇於挑戰 <span style="font-size: 8.2pt; font-weight: 600; color: #fca5a5;">Innovation, Flexibility, Advanced Technology</span>
                 </div>
-                <div style="font-size: 8.3pt; color: #e2e8f0; margin-top: 3px;">
+                <div style="font-size: 8pt; color: #e2e8f0; margin-top: 2px;">
                   嚴謹把關細節品質，宙斯精神堅持最高品質 ｜ <strong>嚴謹的品控、第一手的技術、提供不停機的保障</strong>
                 </div>
               </div>
-              <div style="display: flex; gap: 10px; flex-shrink: 0; text-align: center;">
-                <div style="background: #27272a; border: 1px solid #3f3f46; padding: 4px 10px; border-radius: 4px;">
-                  <div style="font-size: 11pt; font-weight: 900; color: #fb923c;">CE / FDA</div>
-                  <div style="font-size: 7pt; color: #cbd5e1;">國際認證品質保證</div>
+              <div style="display: flex; gap: 8px; flex-shrink: 0; text-align: center;">
+                <div style="background: #27272a; border: 1px solid #3f3f46; padding: 4px 9px; border-radius: 4px;">
+                  <div style="font-size: 10.5pt; font-weight: 900; color: #fb923c;">CE / FDA</div>
+                  <div style="font-size: 6.8pt; color: #cbd5e1;">國際認證品質保證</div>
                 </div>
-                <div style="background: #27272a; border: 1px solid #3f3f46; padding: 4px 10px; border-radius: 4px;">
-                  <div style="font-size: 11pt; font-weight: 900; color: #fb923c;">2000+</div>
-                  <div style="font-size: 7pt; color: #cbd5e1;">設備售後實績見證</div>
+                <div style="background: #27272a; border: 1px solid #3f3f46; padding: 4px 9px; border-radius: 4px;">
+                  <div style="font-size: 10.5pt; font-weight: 900; color: #fb923c;">2000+</div>
+                  <div style="font-size: 6.8pt; color: #cbd5e1;">設備售後實績見證</div>
                 </div>
               </div>
             </div>
 
-            <div style="border: 1.5px solid #cbd5e1; padding: 9px 11px; background: #f8fafc;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px;">
+            <div style="border: 1.5px solid #cbd5e1; padding: 8px 10px; background: #f8fafc;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                 <div class="dm-red-badge">宙斯雷射五大售後服務保證體系（全年 365 天守護您的產線）</div>
-                <span style="font-size: 8pt; font-weight: 700; color: #475569;">彰化鹿港實體展示中心：(04) 778-4009</span>
+                <span style="font-size: 7.8pt; font-weight: 700; color: #475569;">彰化鹿港實體展示中心：(04) 778-4009</span>
               </div>
 
-              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px;">
-                <div style="background: #ffffff; border: 1px solid #cbd5e1; padding: 7px 9px; border-radius: 5px;">
-                  <div style="font-size: 9pt; font-weight: 900; color: #A31D24; margin-bottom: 2px;">① 24 小時服務專線 (24-Hour Service)</div>
-                  <div style="font-size: 7.9pt; color: #334155; line-height: 1.45;">
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;">
+                <div style="background: #ffffff; border: 1px solid #cbd5e1; padding: 6px 8px; border-radius: 5px;">
+                  <div style="font-size: 8.8pt; font-weight: 900; color: #A31D24; margin-bottom: 2px;">① 24 小時服務專線 (24-Hour Service)</div>
+                  <div style="font-size: 7.7pt; color: #334155; line-height: 1.42;">
                     宙斯雷射提供全年 365 天的電話技術支援，亦可視需求由專家進行遠端診斷。此外，我們將定期拜訪客戶以確保服務品質，即時掌握您在使用中遇到的問題與需求，並分享相關產業動態與資訊。
                   </div>
                 </div>
 
-                <div style="background: #ffffff; border: 1px solid #cbd5e1; padding: 7px 9px; border-radius: 5px;">
-                  <div style="font-size: 9pt; font-weight: 900; color: #A31D24; margin-bottom: 2px;">② 維修與保養 (Repair &amp; Maintenance)</div>
-                  <div style="font-size: 7.9pt; color: #334155; line-height: 1.45;">
+                <div style="background: #ffffff; border: 1px solid #cbd5e1; padding: 6px 8px; border-radius: 5px;">
+                  <div style="font-size: 8.8pt; font-weight: 900; color: #A31D24; margin-bottom: 2px;">② 維修與保養 (Repair &amp; Maintenance)</div>
+                  <div style="font-size: 7.7pt; color: #334155; line-height: 1.42;">
                     透過我們的預防性維護管理，助您實現設備利用率最大化。宙斯雷射的服務採用模組化架構，確保您獲得完全符合期望與需求的服務。我們會根據用戶狀況制定培訓計畫，與操作人員進行技術交流與培訓，並同步最新的產品技術與動態。
                   </div>
                 </div>
 
-                <div style="background: #ffffff; border: 1px solid #cbd5e1; padding: 7px 9px; border-radius: 5px;">
-                  <div style="font-size: 9pt; font-weight: 900; color: #A31D24; margin-bottom: 2px;">③ 故障排除 (Fault Clearing)</div>
-                  <div style="font-size: 7.9pt; color: #334155; line-height: 1.45;">
+                <div style="background: #ffffff; border: 1px solid #cbd5e1; padding: 6px 8px; border-radius: 5px;">
+                  <div style="font-size: 8.8pt; font-weight: 900; color: #A31D24; margin-bottom: 2px;">③ 故障排除 (Fault Clearing)</div>
+                  <div style="font-size: 7.7pt; color: #334155; line-height: 1.42;">
                     協助客戶深入分析故障原因、制定精準解決方案，並迅速排除故障，讓系統在最短時間內恢復正常運作與業務處理，將產線中斷風險降至最低。
                   </div>
                 </div>
 
-                <div style="background: #ffffff; border: 1px solid #cbd5e1; padding: 7px 9px; border-radius: 5px;">
-                  <div style="font-size: 9pt; font-weight: 900; color: #A31D24; margin-bottom: 2px;">④ 備品供應 (Spare Parts Service)</div>
-                  <div style="font-size: 7.9pt; color: #334155; line-height: 1.45;">
+                <div style="background: #ffffff; border: 1px solid #cbd5e1; padding: 6px 8px; border-radius: 5px;">
+                  <div style="font-size: 8.8pt; font-weight: 900; color: #A31D24; margin-bottom: 2px;">④ 備品供應 (Spare Parts Service)</div>
+                  <div style="font-size: 7.7pt; color: #334155; line-height: 1.42;">
                     宙斯雷射產品採用大量供應的模組化設計，替換性高，能保證更換迅速。公司與辦事處皆備有常用零件與光學耗材庫存，確保問題處理更加即時、高效，實現永續運作不停機。
                   </div>
                 </div>
 
-                <div style="grid-column: span 2; background: #fff7ed; border: 1px solid #fdba74; padding: 7px 9px; border-radius: 5px;">
-                  <div style="font-size: 9pt; font-weight: 900; color: #c2410c; margin-bottom: 2px;">⑤ 即時到廠服務 (On-site Service)</div>
-                  <div style="font-size: 8pt; color: #1e293b; line-height: 1.45;">
+                <div style="grid-column: span 2; background: #fff7ed; border: 1px solid #fdba74; padding: 6px 8px; border-radius: 5px;">
+                  <div style="font-size: 8.8pt; font-weight: 900; color: #c2410c; margin-bottom: 2px;">⑤ 即時到廠服務 (On-site Service)</div>
+                  <div style="font-size: 7.8pt; color: #1e293b; line-height: 1.42;">
                     宙斯雷射工程專家在北、中、南多個地區日夜待命，並透過覆蓋廣泛的服務網絡迅速抵達現場進行調校與維修，大幅降低您的停工損失。<strong>雷射大小事，交給宙斯雷射 — 提供先進的雷射應用解決方案！</strong>
                   </div>
                 </div>
@@ -3965,14 +4049,14 @@ ${payLines}
               </thead>
               <tbody>
                 <tr>
-                  <td rowspan="${state.specs.length + 1}" class="sub-header" style="text-align:center; font-size:9.5pt;">標準<br/>規格<br/>配置</td>
+                  <td rowspan="${state.specs.length + 1}" class="sub-header" style="text-align:center; font-size:9.2pt;">標準<br/>規格<br/>配置</td>
                   <td style="text-align:center; font-weight:700; background:#e2e8f0;">#</td>
                   <td style="font-weight:700; background:#e2e8f0;">設備主要配置與技術規範</td>
                 </tr>
                 ${specRowsHtml}
                 <tr>
-                  <td class="sub-header" style="text-align:center; font-size:9.5pt;">安裝場地<br/>注意事項</td>
-                  <td colspan="2" style="line-height: 1.48; padding: 5px 8px;">${siteLines}</td>
+                  <td class="sub-header" style="text-align:center; font-size:9.2pt;">安裝場地<br/>注意事項</td>
+                  <td colspan="2" style="line-height: 1.42; padding: 4px 8px;">${siteLines}</td>
                 </tr>
               </tbody>
             </table>
@@ -3983,10 +4067,10 @@ ${payLines}
               <div class="section-title ${accentClass}">四、付款方式、匯款資訊與交貨保固條款</div>
               <table class="contract-table">
                 <tr>
-                  <td style="width: 62%; vertical-align: top; padding: 6px 8px; line-height: 1.52;">
+                  <td style="width: 62%; vertical-align: top; padding: 5px 8px; line-height: 1.45;">
                     <div style="font-weight: 800; margin-bottom: 2px;">*付款方式與分期金額明細：</div>
                     ${paymentContractHtml}
-                    <div style="margin-top: 6px; padding-top: 5px; border-top: 1px dashed #94a3b8;">
+                    <div style="margin-top: 5px; padding-top: 4px; border-top: 1px dashed #94a3b8;">
                       <div style="font-weight: 800;">賣方指定匯款資訊：</div>
                       <div>銀行分行：<strong>${escapeHtml(seller.bank)}</strong></div>
                       <div>匯款帳號：<strong>${escapeHtml(seller.account)}</strong> ／ 戶名：<strong>${escapeHtml(seller.accountName)}</strong></div>
@@ -3995,23 +4079,23 @@ ${payLines}
                   <td style="width: 38%; vertical-align: middle; padding: 0;">
                     <table style="width: 100%; border-collapse: collapse; height: 100%;">
                       <tr>
-                        <td style="border-bottom: 1px solid #334155; border-right: 1px solid #334155; padding: 6px; font-weight: 700; background: #f8fafc; width: 42%;">未稅價</td>
-                        <td style="border-bottom: 1px solid #334155; padding: 6px; text-align: right; font-weight: 800;">$${formatNum(untaxedTotal)}</td>
+                        <td style="border-bottom: 1px solid #334155; border-right: 1px solid #334155; padding: 5px; font-weight: 700; background: #f8fafc; width: 42%;">未稅價</td>
+                        <td style="border-bottom: 1px solid #334155; padding: 5px; text-align: right; font-weight: 800;">$${formatNum(untaxedTotal)}</td>
                       </tr>
                       <tr>
-                        <td style="border-bottom: 1px solid #334155; border-right: 1px solid #334155; padding: 6px; font-weight: 700; background: #f8fafc;">5% 營業稅</td>
-                        <td style="border-bottom: 1px solid #334155; padding: 6px; text-align: right; font-weight: 700;">$${formatNum(taxAmount)}</td>
+                        <td style="border-bottom: 1px solid #334155; border-right: 1px solid #334155; padding: 5px; font-weight: 700; background: #f8fafc;">5% 營業稅</td>
+                        <td style="border-bottom: 1px solid #334155; padding: 5px; text-align: right; font-weight: 700;">$${formatNum(taxAmount)}</td>
                       </tr>
                       <tr>
-                        <td style="border-right: 1px solid #334155; padding: 8px 6px; font-weight: 900; background: #fff7ed; color:#A31D24;">含稅總價</td>
-                        <td style="padding: 8px 6px; text-align: right; font-weight: 900; font-size: 10.5pt; background: #fff7ed; color: #A31D24;">$${formatNum(grandTotal)}</td>
+                        <td style="border-right: 1px solid #334155; padding: 7px 5px; font-weight: 900; background: #fff7ed; color:#A31D24;">含稅總價</td>
+                        <td style="padding: 7px 5px; text-align: right; font-weight: 900; font-size: 10.5pt; background: #fff7ed; color: #A31D24;">$${formatNum(grandTotal)}</td>
                       </tr>
                     </table>
                   </td>
                 </tr>
               </table>
 
-              <div style="border: 1.5px solid #334155; background: #f8fafc; padding: 7px 9px; font-size: 8.5pt; line-height: 1.48;">
+              <div style="border: 1.5px solid #334155; background: #f8fafc; padding: 6px 8px; font-size: 8.2pt; line-height: 1.42;">
                 <div style="font-weight: 800; margin-bottom: 2px;">合約備註與動產附條件買賣條款：</div>
                 <div><strong>*交貨期間：</strong>訂單成立（訂金入帳）後 <strong>${escapeHtml(deliveryDays)}</strong>；由賣方安排專車交機安裝定位及操作教育訓練。</div>
                 <div><strong>*保固方式：</strong>機器機電及硬體正常使用下擁有<strong>壹年免費保固與維修服務</strong>，但耗材（水冷機泵浦、銅嘴、陶瓷環、準直鏡片、聚焦鏡片、保護鏡片、滑塊等）、人為因素毀損、天災等不可抗力之因素，恕不在保固範圍之內。機器安裝定位後，如需搬遷或移機費用另計。</div>
@@ -4034,7 +4118,7 @@ ${payLines}
 
             ${renderPage3ConsumablesHtml(accentClass)}
 
-            <div class="avoid-break" style="margin-top: 14px;">
+            <div class="avoid-break" style="margin-top: 12px;">
               <div class="section-title ${accentClass}">六、買賣雙方用印簽章確認</div>
               <table class="contract-table">
                 <thead>
@@ -4088,6 +4172,7 @@ ${payLines}
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initBrowserCompatibilityBanner();
       loadSavedTemplates();
       selectSeller('zeus');
       switchCategoryTab('sheet');
